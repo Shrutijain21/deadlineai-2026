@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeadlineAI — Never Miss. Always Finish.</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   RESET & ROOT VARIABLES
+═══════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090B;
+  --card:rgba(255,255,255,0.06);
+  --card-hover:rgba(255,255,255,0.10);
+  --border:rgba(255,255,255,0.08);
+  --border-hover:rgba(255,255,255,0.20);
+  --p1:#6C63FF;
+  --p2:#7C3AED;
+  --accent:#00E5FF;
+  --green:#00FFA3;
+  --danger:#ef4444;
+  --amber:#f59e0b;
+  --text:#ffffff;
+  --muted:rgba(255,255,255,0.55);
+  --subtle:rgba(255,255,255,0.32);
+  --radius:16px;
+  --font-head:'Poppins',sans-serif;
+  --font-body:'Inter',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(108,99,255,0.4);border-radius:2px}
+
+/* ═══════════════════════════════════════════════
+   BACKGROUND BLOBS
+═══════════════════════════════════════════════ */
+.blob{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0;opacity:0.13;animation:blobFloat 9s ease-in-out infinite}
+.blob1{width:520px;height:520px;background:var(--p1);top:-100px;left:-100px;animation-delay:0s}
+.blob2{width:380px;height:380px;background:var(--p2);bottom:-60px;right:-80px;animation-delay:3.5s}
+.blob3{width:280px;height:280px;background:var(--accent);top:40%;right:8%;animation-delay:6s;opacity:0.07}
+@keyframes blobFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,-28px) scale(1.04)}}
+
+/* ═══════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:64px;padding:0 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(9,9,11,0.82);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{font-family:var(--font-head);font-weight:800;font-size:1.4rem;background:linear-gradient(135deg,var(--p1),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;user-select:none}
+.nav-links{display:flex;gap:0.2rem;align-items:center}
+.nav-link{background:none;border:none;color:var(--muted);font-family:var(--font-body);font-size:0.85rem;padding:0.42rem 0.85rem;border-radius:8px;cursor:pointer;transition:all 0.2s}
+.nav-link:hover{color:var(--text);background:var(--card)}
+.nav-link.active-link{color:var(--p1)}
+.nav-cta{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;padding:0.5rem 1.3rem;border-radius:10px;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.22s;font-family:var(--font-body);margin-left:0.4rem}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(108,99,255,0.42)}
+.mobile-menu-btn{display:none;background:none;border:none;color:var(--text);font-size:1.5rem;cursor:pointer;padding:0.25rem}
+
+/* ═══════════════════════════════════════════════
+   MOBILE NAV OVERLAY
+═══════════════════════════════════════════════ */
+.mobile-nav{display:none;position:fixed;inset:0;background:rgba(9,9,11,0.97);z-index:150;flex-direction:column;align-items:center;justify-content:center;gap:0.4rem}
+.mobile-nav.open{display:flex}
+.mobile-nav-link{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--muted);background:none;border:none;cursor:pointer;padding:0.65rem 2rem;transition:color 0.2s}
+.mobile-nav-link:hover{color:var(--text)}
+.mobile-close-btn{position:absolute;top:1.5rem;right:1.5rem;background:none;border:none;color:var(--text);font-size:1.5rem;cursor:pointer;line-height:1}
+
+/* ═══════════════════════════════════════════════
+   PAGES
+═══════════════════════════════════════════════ */
+.page{min-height:100vh;padding-top:64px;position:relative;z-index:1;display:none}
+.page.active{display:block}
+
+/* ═══════════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════════ */
+.hero{
+  min-height:calc(100vh - 64px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:4rem 2rem;position:relative;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  padding:0.38rem 1rem;border:1px solid rgba(108,99,255,0.4);
+  border-radius:50px;font-size:0.75rem;color:var(--p1);
+  margin-bottom:2rem;background:rgba(108,99,255,0.08);
+}
+.hero-badge .dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.4)}}
+.hero h1{font-family:var(--font-head);font-size:clamp(2.6rem,6vw,5.2rem);font-weight:900;line-height:1.1;margin-bottom:1.5rem;letter-spacing:-0.03em}
+.grad{background:linear-gradient(135deg,var(--p1),var(--accent),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:1.1rem;color:var(--muted);max-width:580px;line-height:1.75;margin-bottom:2.75rem}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:4rem}
+
+/* Floating cards */
+.fcard{position:absolute;background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:14px;padding:0.9rem 1.1rem;font-size:0.78rem;white-space:nowrap;animation:cardFloat 6s ease-in-out infinite;pointer-events:none}
+.fcard:nth-child(1){top:15%;left:2%;animation-delay:0s}
+.fcard:nth-child(2){top:20%;right:2%;animation-delay:2s}
+.fcard:nth-child(3){bottom:22%;left:3%;animation-delay:4s}
+@keyframes cardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* Stats row */
+.stats-row{display:flex;gap:3rem;flex-wrap:wrap;justify-content:center;padding:1.75rem 2.5rem;border:1px solid var(--border);border-radius:20px;background:var(--card);backdrop-filter:blur(20px);max-width:680px;width:100%;margin:0 auto}
+.stat-item{text-align:center}
+.stat-num{font-family:var(--font-head);font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--p1),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:0.78rem;color:var(--muted);margin-top:0.2rem}
+
+/* ═══════════════════════════════════════════════
+   SHARED SECTION STYLES
+═══════════════════════════════════════════════ */
+.section{padding:5rem 2rem;max-width:1200px;margin:0 auto}
+.section-tag{display:inline-block;font-size:0.72rem;font-weight:700;color:var(--p1);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.85rem}
+.section-title{font-family:var(--font-head);font-size:clamp(1.9rem,4vw,3rem);font-weight:800;margin-bottom:0.9rem;letter-spacing:-0.02em;line-height:1.15}
+.section-sub{color:var(--muted);font-size:1.02rem;max-width:540px;line-height:1.75;margin-bottom:3rem}
+
+/* ═══════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════ */
+.btn-primary{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;padding:0.88rem 2rem;border-radius:14px;font-size:1rem;font-weight:600;cursor:pointer;transition:all 0.22s;font-family:var(--font-body)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(108,99,255,0.5)}
+.btn-secondary{background:var(--card);color:var(--text);border:1px solid var(--border-hover);padding:0.88rem 2rem;border-radius:14px;font-size:1rem;font-weight:500;cursor:pointer;transition:all 0.22s;font-family:var(--font-body)}
+.btn-secondary:hover{background:var(--card-hover);transform:translateY(-1px)}
+
+/* ═══════════════════════════════════════════════
+   FEATURE CARDS
+═══════════════════════════════════════════════ */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.4rem}
+.feat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;transition:all 0.3s;cursor:default}
+.feat-card:hover{background:var(--card-hover);border-color:var(--border-hover);transform:translateY(-4px)}
+.feat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1.2rem}
+.feat-card h3{font-family:var(--font-head);font-size:1.02rem;font-weight:700;margin-bottom:0.45rem}
+.feat-card p{color:var(--muted);font-size:0.862rem;line-height:1.65}
+
+/* ═══════════════════════════════════════════════
+   TESTIMONIALS
+═══════════════════════════════════════════════ */
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.4rem}
+.testi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;transition:all 0.3s}
+.testi-card:hover{transform:translateY(-3px);border-color:var(--border-hover)}
+.stars{color:#f59e0b;font-size:0.82rem;margin-bottom:0.6rem}
+.testi-quote{font-size:0.92rem;line-height:1.72;color:var(--muted);margin-bottom:1.25rem;font-style:italic}
+.testi-author{display:flex;align-items:center;gap:0.75rem}
+.testi-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.82rem;flex-shrink:0}
+.testi-name{font-size:0.875rem;font-weight:600}
+.testi-role{font-size:0.73rem;color:var(--muted)}
+
+/* ═══════════════════════════════════════════════
+   STEPS
+═══════════════════════════════════════════════ */
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2rem}
+.step-item{text-align:center}
+.step-num{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:1.3rem;font-weight:800;margin:0 auto 1.2rem}
+.step-title{font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:0.5rem}
+.step-desc{font-size:0.84rem;color:var(--muted);line-height:1.65}
+
+/* ═══════════════════════════════════════════════
+   FAQ
+═══════════════════════════════════════════════ */
+.faq-item{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:0.7rem;transition:border-color 0.2s}
+.faq-item:hover{border-color:var(--border-hover)}
+.faq-q{width:100%;background:var(--card);border:none;color:var(--text);padding:1.1rem 1.5rem;text-align:left;font-size:0.88rem;font-weight:500;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-family:var(--font-body);transition:background 0.2s;gap:1rem}
+.faq-q:hover{background:var(--card-hover)}
+.faq-arrow{transition:transform 0.3s;flex-shrink:0;font-size:0.9rem}
+.faq-a{background:rgba(255,255,255,0.02);font-size:0.862rem;color:var(--muted);line-height:1.7;max-height:0;overflow:hidden;transition:max-height 0.35s ease,padding 0.3s}
+.faq-a.open{max-height:200px;padding:0.9rem 1.5rem 1.1rem}
+
+/* ═══════════════════════════════════════════════
+   PRICING
+═══════════════════════════════════════════════ */
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.5rem;margin-top:2.5rem}
+.pricing-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2rem;transition:all 0.3s;position:relative}
+.pricing-card:hover{transform:translateY(-3px)}
+.pricing-card.featured{border-color:rgba(108,99,255,0.5);background:linear-gradient(135deg,rgba(108,99,255,0.1),rgba(124,58,237,0.07))}
+.pricing-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;font-size:0.68rem;font-weight:700;padding:0.28rem 1.1rem;border-radius:50px;white-space:nowrap;letter-spacing:0.05em}
+.pricing-name{font-family:var(--font-head);font-size:1.1rem;font-weight:700;margin-bottom:0.4rem}
+.pricing-price{font-family:var(--font-head);font-size:2.6rem;font-weight:800;margin:1rem 0}
+.pricing-price span{font-size:1rem;color:var(--muted);font-weight:400}
+.pricing-desc{font-size:0.84rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.6}
+.pricing-feat{display:flex;align-items:center;gap:0.6rem;font-size:0.84rem;padding:0.38rem 0;color:var(--muted)}
+.pricing-feat .chk{color:var(--green);font-size:0.85rem;flex-shrink:0}
+.pricing-feat .dash{color:var(--subtle);flex-shrink:0}
+.pricing-btn{width:100%;margin-top:1.5rem;padding:0.82rem;border-radius:12px;font-size:0.88rem;font-weight:600;cursor:pointer;font-family:var(--font-body);transition:all 0.22s;border:none}
+.pricing-btn-grad{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
+.pricing-btn-grad:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(108,99,255,0.42)}
+.pricing-btn-outline{background:var(--card-hover);color:var(--text);border:1px solid var(--border-hover)!important}
+.pricing-btn-outline:hover{border-color:var(--p1)!important;color:var(--p1)}
+
+/* ═══════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════ */
+footer{border-top:1px solid var(--border);padding:3rem 2rem 2rem;max-width:1200px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.5rem}
+.footer-brand p{color:var(--muted);font-size:0.84rem;line-height:1.72;margin-top:0.75rem;max-width:250px}
+.footer-col h4{font-size:0.84rem;font-weight:600;margin-bottom:0.9rem}
+.footer-link{display:block;color:var(--muted);font-size:0.84rem;padding:0.28rem 0;cursor:pointer;transition:color 0.2s;border:none;background:none;font-family:var(--font-body);text-align:left}
+.footer-link:hover{color:var(--text)}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:1.5rem;font-size:0.78rem;color:var(--muted)}
+.footer-socials{display:flex;gap:0.6rem}
+.social-icon{width:32px;height:32px;background:var(--card);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.82rem;transition:all 0.2s}
+.social-icon:hover{border-color:var(--p1);color:var(--p1)}
+
+/* ═══════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════ */
+.dash{display:flex;height:calc(100vh - 64px)}
+.sidebar{
+  width:240px;min-width:240px;
+  background:rgba(255,255,255,0.025);
+  border-right:1px solid var(--border);
+  padding:1.25rem 0.9rem;
+  display:flex;flex-direction:column;gap:0.2rem;
+  overflow-y:auto;
+}
+.sidebar-logo{font-family:var(--font-head);font-weight:800;font-size:1.2rem;background:linear-gradient(135deg,var(--p1),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding:0.5rem 0.75rem;margin-bottom:0.75rem}
+.sidebar-section{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--subtle);padding:0.75rem 0.75rem 0.25rem}
+.sidebar-item{
+  display:flex;align-items:center;gap:0.7rem;
+  padding:0.58rem 0.75rem;border-radius:10px;
+  cursor:pointer;font-size:0.84rem;color:var(--muted);
+  transition:all 0.18s;border:none;background:none;
+  width:100%;text-align:left;font-family:var(--font-body);
+}
+.sidebar-item:hover{background:var(--card);color:var(--text)}
+.sidebar-item.si-active{background:rgba(108,99,255,0.14);color:var(--p1)}
+.sidebar-item .si-icon{font-size:1rem;width:20px;text-align:center}
+.dash-main{flex:1;overflow-y:auto;padding:1.5rem;background:transparent}
+.dash-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.75rem;gap:1rem;flex-wrap:wrap}
+.dash-title{font-family:var(--font-head);font-size:1.45rem;font-weight:700}
+.dash-greeting{font-size:0.82rem;color:var(--muted);margin-top:0.2rem}
+.dash-actions{display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap}
+.icon-btn{
+  background:var(--card);border:1px solid var(--border);color:var(--text);
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:0.95rem;transition:all 0.2s;
+  position:relative;
+}
+.icon-btn:hover{background:var(--card-hover)}
+.notif-dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--danger);border-radius:50%;border:2px solid var(--bg)}
+
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.25rem}
+.dash-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem}
+.ds-label{font-size:0.73rem;color:var(--muted);margin-bottom:0.38rem}
+.ds-num{font-family:var(--font-head);font-size:1.85rem;font-weight:700}
+.ds-change{font-size:0.73rem;margin-top:0.22rem}
+.dash-two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.dash-main-side{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:1rem}
+.card-title{font-size:0.84rem;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem}
+.task-item{display:flex;align-items:center;gap:0.7rem;padding:0.58rem 0;border-bottom:1px solid var(--border)}
+.task-item:last-child{border-bottom:none}
+.task-check{width:18px;height:18px;border-radius:5px;border:2px solid var(--border-hover);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.65rem;transition:all 0.2s}
+.task-check.t-done{background:var(--green);border-color:var(--green);color:#000}
+.task-text{font-size:0.84rem;flex:1;line-height:1.4}
+.task-text.t-done{text-decoration:line-through;color:var(--muted)}
+.badge{font-size:0.64rem;padding:0.2rem 0.5rem;border-radius:6px;font-weight:600;white-space:nowrap}
+.b-red{background:rgba(239,68,68,0.15);color:#ef4444}
+.b-amber{background:rgba(245,158,11,0.15);color:#f59e0b}
+.b-green{background:rgba(0,255,163,0.1);color:var(--green)}
+.b-purple{background:rgba(108,99,255,0.15);color:var(--p1)}
+.b-blue{background:rgba(0,229,255,0.1);color:var(--accent)}
+
+/* Progress bar */
+.prog-bar{height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;margin-top:0.5rem}
+.prog-fill{height:100%;border-radius:3px;transition:width 0.6s ease}
+
+/* Timer */
+.timer-num{font-family:var(--font-head);font-size:3rem;font-weight:700;letter-spacing:0.05em;background:linear-gradient(135deg,var(--p1),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center}
+.timer-btns{display:flex;gap:0.5rem;justify-content:center;margin-top:0.9rem}
+.timer-btn{background:var(--card-hover);border:1px solid var(--border);color:var(--text);padding:0.4rem 1rem;border-radius:8px;font-size:0.78rem;cursor:pointer;font-family:var(--font-body);transition:all 0.2s}
+.timer-btn.tb-active{background:linear-gradient(135deg,var(--p1),var(--p2));border-color:transparent;color:#fff}
+.timer-btn:hover:not(.tb-active){border-color:var(--border-hover)}
+
+/* AI Suggestions */
+.ai-sug{background:linear-gradient(135deg,rgba(108,99,255,0.09),rgba(0,229,255,0.04));border:1px solid rgba(108,99,255,0.22);border-radius:12px;padding:0.9rem 1.1rem;margin-bottom:0.65rem;display:flex;gap:0.7rem;align-items:flex-start;cursor:pointer;transition:all 0.2s}
+.ai-sug:hover{border-color:rgba(108,99,255,0.45);background:rgba(108,99,255,0.14)}
+.ai-sug-icon{font-size:1rem;flex-shrink:0;margin-top:0.1rem}
+.ai-sug-text{font-size:0.81rem;line-height:1.55;color:var(--muted)}
+.ai-sug-text strong{color:var(--text);font-weight:500}
+
+/* Charts */
+.chart-bar-row{display:flex;align-items:flex-end;gap:5px;padding-bottom:0.4rem}
+.chart-bar{flex:1;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--p1),rgba(108,99,255,0.25));min-height:3px;cursor:pointer;transition:all 0.3s}
+.chart-bar:hover{background:linear-gradient(180deg,var(--accent),rgba(0,229,255,0.3))}
+.chart-labels{display:flex;gap:5px}
+.chart-label{flex:1;text-align:center;font-size:0.63rem;color:var(--muted)}
+
+/* Donut */
+.donut-wrap{display:flex;align-items:center;gap:1.5rem}
+.donut-legend{flex:1;display:flex;flex-direction:column;gap:0.45rem}
+.legend-item{display:flex;align-items:center;gap:0.45rem;font-size:0.76rem}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* Habit */
+.habit-row{display:flex;align-items:center;gap:0.7rem;padding:0.55rem 0;border-bottom:1px solid var(--border)}
+.habit-row:last-child{border-bottom:none}
+.habit-name{flex:1;font-size:0.84rem}
+.habit-dots{display:flex;gap:4px}
+.habit-dot{width:24px;height:24px;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;font-size:0.6rem;color:transparent}
+.habit-dot.hd-done{background:var(--green);border-color:var(--green);color:#000}
+
+/* Streak */
+.streak-display{display:flex;align-items:center;gap:0.75rem;padding:1rem;background:linear-gradient(135deg,rgba(245,158,11,0.1),rgba(245,158,11,0.04));border:1px solid rgba(245,158,11,0.2);border-radius:12px}
+.streak-num{font-family:var(--font-head);font-size:1.5rem;font-weight:800;color:#f59e0b}
+.streak-label{font-size:0.73rem;color:var(--muted)}
+
+/* Notif panel */
+.notif-panel{position:absolute;right:0;top:calc(100% + 8px);background:#13131A;border:1px solid var(--border);border-radius:16px;width:290px;z-index:50;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,0.5)}
+.notif-head{padding:0.75rem 1rem;border-bottom:1px solid var(--border);font-size:0.78rem;font-weight:600}
+.notif-item{padding:0.78rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s}
+.notif-item:hover{background:var(--card)}
+.notif-item:last-child{border-bottom:none}
+.notif-title{font-size:0.81rem;font-weight:500;margin-bottom:0.18rem}
+.notif-sub{font-size:0.73rem;color:var(--muted)}
+.notif-indicator{width:7px;height:7px;background:var(--p1);border-radius:50%;flex-shrink:0;margin-top:3px}
+
+/* Tasks page */
+.tasks-page{padding:0}
+.task-filters{display:flex;gap:0.45rem;flex-wrap:wrap}
+.filter-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:0.38rem 0.9rem;border-radius:50px;font-size:0.78rem;cursor:pointer;font-family:var(--font-body);transition:all 0.2s}
+.filter-btn.fb-active,.filter-btn:hover{background:rgba(108,99,255,0.14);border-color:var(--p1);color:var(--p1)}
+.tasks-list{display:flex;flex-direction:column;gap:0.65rem}
+.task-row{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;display:flex;align-items:center;gap:0.9rem;transition:all 0.2s;cursor:pointer}
+.task-row:hover{background:var(--card-hover);border-color:var(--border-hover);transform:translateX(2px)}
+.task-pri-bar{width:4px;height:38px;border-radius:2px;flex-shrink:0}
+.task-row-info{flex:1;min-width:0}
+.task-row-title{font-size:0.88rem;font-weight:500;margin-bottom:0.22rem}
+.task-row-meta{font-size:0.73rem;color:var(--muted);display:flex;gap:0.7rem;flex-wrap:wrap}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(5px)}
+.modal{background:#13131A;border:1px solid var(--border);border-radius:20px;padding:2rem;width:100%;max-width:480px;max-height:85vh;overflow-y:auto}
+.modal h2{font-family:var(--font-head);font-size:1.25rem;font-weight:700;margin-bottom:1.4rem}
+.form-group{margin-bottom:1.1rem}
+.form-label{font-size:0.75rem;font-weight:600;color:var(--muted);display:block;margin-bottom:0.38rem;letter-spacing:0.02em}
+.form-input,.form-select,.form-textarea{width:100%;background:rgba(255,255,255,0.05);border:1.5px solid var(--border);border-radius:10px;padding:0.68rem 0.95rem;color:var(--text);font-size:0.875rem;font-family:var(--font-body);outline:none;transition:all 0.2s}
+.form-textarea{resize:vertical}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--subtle)}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--p1);background:rgba(108,99,255,0.07)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.9rem}
+.modal-btns{display:flex;gap:0.65rem;justify-content:flex-end;margin-top:1.4rem}
+.modal-cancel{background:var(--card);border:1px solid var(--border);color:var(--text);padding:0.58rem 1.2rem;border-radius:10px;font-size:0.84rem;cursor:pointer;font-family:var(--font-body);transition:all 0.2s}
+.modal-cancel:hover{background:var(--card-hover)}
+.modal-save{background:linear-gradient(135deg,var(--p1),var(--p2));border:none;color:#fff;padding:0.58rem 1.3rem;border-radius:10px;font-size:0.84rem;font-weight:600;cursor:pointer;font-family:var(--font-body);transition:all 0.22s}
+.modal-save:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(108,99,255,0.4)}
+
+/* ═══════════════════════════════════════════════
+   AI ASSISTANT PAGE
+═══════════════════════════════════════════════ */
+.ai-page{display:flex;flex-direction:column;height:calc(100vh - 64px)}
+.ai-header{padding:1.1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;background:rgba(255,255,255,0.02)}
+.ai-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--accent));display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.ai-title{font-family:var(--font-head);font-weight:700;font-size:0.95rem}
+.ai-status{font-size:0.73rem;color:var(--green);display:flex;align-items:center;gap:0.3rem;margin-top:0.1rem}
+.ai-messages{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:0.9rem}
+.msg{max-width:72%;padding:0.88rem 1.15rem;border-radius:16px;font-size:0.875rem;line-height:1.65}
+.msg-user{background:linear-gradient(135deg,var(--p1),var(--p2));margin-left:auto;border-radius:16px 16px 4px 16px;animation:msgIn 0.3s ease}
+.msg-ai{background:var(--card);border:1px solid var(--border);margin-right:auto;border-radius:16px 16px 16px 4px;animation:msgIn 0.3s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-time{font-size:0.63rem;color:rgba(255,255,255,0.4);margin-top:0.3rem}
+.typing{display:flex;gap:4px;align-items:center;padding:0.2rem 0}
+.typing span{width:6px;height:6px;background:var(--p1);border-radius:50%;animation:typeDot 1.2s infinite}
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
+@keyframes typeDot{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+.ai-input-area{padding:1rem 1.5rem;border-top:1px solid var(--border);background:rgba(255,255,255,0.02)}
+.ai-chips{display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.7rem}
+.ai-chip{background:var(--card);border:1px solid var(--border);border-radius:50px;padding:0.32rem 0.85rem;font-size:0.73rem;cursor:pointer;color:var(--muted);transition:all 0.2s;font-family:var(--font-body)}
+.ai-chip:hover{border-color:var(--p1);color:var(--p1);background:rgba(108,99,255,0.08)}
+.ai-input-row{display:flex;gap:0.65rem}
+.ai-input{flex:1;background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:0.72rem 1rem;color:var(--text);font-size:0.875rem;font-family:var(--font-body);outline:none;transition:border-color 0.2s}
+.ai-input::placeholder{color:var(--subtle)}
+.ai-input:focus{border-color:var(--p1)}
+.ai-send{background:linear-gradient(135deg,var(--p1),var(--p2));border:none;color:#fff;width:42px;height:42px;border-radius:12px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all 0.22s;flex-shrink:0}
+.ai-send:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(108,99,255,0.4)}
+
+/* ═══════════════════════════════════════════════
+   CALENDAR PAGE
+═══════════════════════════════════════════════ */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:0.75rem}
+.cal-day-head{text-align:center;font-size:0.68rem;font-weight:700;color:var(--muted);padding:0.38rem 0;text-transform:uppercase;letter-spacing:0.06em}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:0.84rem;cursor:pointer;position:relative;transition:all 0.2s;border:1px solid transparent}
+.cal-day:hover{background:var(--card);border-color:var(--border)}
+.cal-day.cal-today{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;font-weight:700}
+.cal-day.cal-has-event::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.cal-day.cal-other{color:var(--subtle)}
+
+/* ═══════════════════════════════════════════════
+   ANALYTICS PAGE
+═══════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════
+   ABOUT PAGE
+═══════════════════════════════════════════════ */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.4rem;margin-top:2rem}
+.team-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;text-align:center;transition:all 0.3s}
+.team-card:hover{transform:translateY(-4px);border-color:var(--border-hover)}
+.team-avatar{width:68px;height:68px;border-radius:50%;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:1.75rem}
+.team-name{font-family:var(--font-head);font-size:0.98rem;font-weight:700}
+.team-role{font-size:0.78rem;color:var(--muted);margin-top:0.22rem}
+.team-detail{font-size:0.72rem;color:var(--subtle);margin-top:0.35rem}
+
+/* ═══════════════════════════════════════════════
+   AUTH PAGES (LOGIN / SIGNUP) — FIXED
+═══════════════════════════════════════════════ */
+.auth-page{min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:2rem;position:relative;z-index:1}
+.auth-card{
+  background:rgba(255,255,255,0.055);
+  backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:24px;
+  padding:2.25rem 2rem;
+  width:100%;max-width:420px;
+}
+.auth-logo-row{text-align:center;margin-bottom:1.75rem}
+.auth-logo{font-family:var(--font-head);font-weight:800;font-size:1.5rem;background:linear-gradient(135deg,var(--p1),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:inline-block}
+
+/* Auth tabs */
+.auth-tabs{display:flex;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:4px;margin-bottom:1.75rem;gap:4px}
+.auth-tab{flex:1;padding:0.52rem;border:none;border-radius:10px;font-family:var(--font-body);font-size:0.875rem;font-weight:500;cursor:pointer;transition:all 0.22s;color:var(--muted);background:transparent}
+.auth-tab.at-active{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
+.auth-tab:not(.at-active):hover{color:var(--text);background:rgba(255,255,255,0.06)}
+
+.auth-title{font-family:var(--font-head);font-size:1.3rem;font-weight:800;text-align:center;margin-bottom:0.35rem}
+.auth-sub{font-size:0.82rem;color:var(--muted);text-align:center;margin-bottom:1.4rem}
+
+/* Social btns */
+.social-btn{
+  width:100%;background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  color:var(--text);padding:0.7rem 1rem;border-radius:12px;
+  font-size:0.84rem;cursor:pointer;font-family:var(--font-body);
+  margin-bottom:0.55rem;display:flex;align-items:center;justify-content:center;gap:0.6rem;
+  transition:all 0.2s;font-weight:500;
+}
+.social-btn:hover{border-color:rgba(255,255,255,0.22);background:rgba(255,255,255,0.09);transform:translateY(-1px)}
+
+/* Divider */
+.auth-divider{display:flex;align-items:center;gap:0.75rem;color:var(--subtle);font-size:0.73rem;margin:0.9rem 0}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.08)}
+
+/* Auth form inputs */
+.auth-form-group{margin-bottom:1rem;position:relative}
+.auth-form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+.auth-label{display:block;font-size:0.73rem;font-weight:600;color:var(--muted);margin-bottom:0.38rem;letter-spacing:0.02em}
+.auth-input{
+  width:100%;background:rgba(255,255,255,0.05);
+  border:1.5px solid rgba(255,255,255,0.1);
+  border-radius:11px;padding:0.7rem 1rem;
+  color:var(--text);font-size:0.875rem;font-family:var(--font-body);
+  outline:none;transition:all 0.2s;
+}
+.auth-input::placeholder{color:var(--subtle)}
+.auth-input:hover{border-color:rgba(255,255,255,0.2)}
+.auth-input:focus{border-color:var(--p1);background:rgba(108,99,255,0.07);box-shadow:0 0 0 3px rgba(108,99,255,0.12)}
+.auth-input.inp-error{border-color:var(--danger)!important}
+.auth-input-wrap{position:relative}
+.auth-input-wrap .auth-input{padding-right:2.75rem}
+.auth-eye{position:absolute;right:0.78rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.95rem;padding:0.2rem;line-height:1;transition:color 0.2s}
+.auth-eye:hover{color:var(--text)}
+.field-err{font-size:0.7rem;color:var(--danger);margin-top:0.28rem;display:none}
+.field-err.fe-show{display:block}
+
+/* Password strength */
+.pwd-strength{margin-top:0.4rem;display:none}
+.pwd-strength.ps-show{display:block}
+.pwd-bars{display:flex;gap:4px;margin-bottom:0.28rem}
+.pwd-bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,0.1);transition:background 0.3s}
+.pwd-label-text{font-size:0.68rem;color:var(--muted)}
+
+/* Auth submit btn */
+.auth-submit{
+  width:100%;background:linear-gradient(135deg,var(--p1),var(--p2));
+  color:#fff;border:none;
+  padding:0.82rem 1rem;border-radius:12px;
+  font-size:0.92rem;font-weight:700;cursor:pointer;
+  font-family:var(--font-body);transition:all 0.22s;
+  margin-top:0.25rem;position:relative;overflow:hidden;
+}
+.auth-submit:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(108,99,255,0.46)}
+.auth-submit:active{transform:translateY(0)}
+.auth-submit:disabled{opacity:0.6;cursor:not-allowed;transform:none;box-shadow:none}
+.auth-spinner{display:none;width:16px;height:16px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.auth-submit.a-loading .a-btn-text{display:none}
+.auth-submit.a-loading .auth-spinner{display:block}
+.auth-submit.a-loading{pointer-events:none}
+
+/* Checkbox */
+.check-row{display:flex;align-items:flex-start;gap:0.55rem;margin-bottom:0.75rem}
+.check-row input[type=checkbox]{width:15px;height:15px;accent-color:var(--p1);flex-shrink:0;margin-top:2px;cursor:pointer}
+.check-row label{font-size:0.76rem;color:var(--muted);cursor:pointer;line-height:1.5}
+.check-row label a{color:var(--p1);cursor:pointer}
+
+.auth-footer-link{text-align:center;font-size:0.82rem;color:var(--muted);margin-top:1.1rem}
+.a-link{background:none;border:none;color:var(--p1);cursor:pointer;font-family:var(--font-body);font-size:inherit;padding:0;transition:opacity 0.15s}
+.a-link:hover{opacity:0.8;text-decoration:underline}
+.forgot-link-row{text-align:right;margin-top:-0.35rem;margin-bottom:0.8rem}
+.auth-legal{font-size:0.68rem;color:var(--subtle);text-align:center;margin-top:0.7rem;line-height:1.5}
+.auth-legal a{color:var(--p1);cursor:pointer}
+
+/* Success state */
+.auth-success{display:none;text-align:center;padding:1rem 0}
+.success-icon-wrap{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,rgba(0,255,163,0.14),rgba(0,255,163,0.04));border:2px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:1.75rem;animation:popIn 0.4s ease}
+@keyframes popIn{0%{transform:scale(0.5);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.success-title{font-family:var(--font-head);font-size:1.4rem;font-weight:800;margin-bottom:0.5rem}
+.success-sub{font-size:0.875rem;color:var(--muted);margin-bottom:1.75rem;line-height:1.65}
+.success-go-btn{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;padding:0.8rem 2rem;border-radius:12px;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:var(--font-body);transition:all 0.22s}
+.success-go-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(108,99,255,0.4)}
+
+/* Forgot password */
+#forgotFormWrap{display:none}
+
+/* ═══════════════════════════════════════════════
+   CONTACT PAGE
+═══════════════════════════════════════════════ */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;max-width:880px;margin:0 auto}
+.contact-item{display:flex;align-items:center;gap:0.7rem;padding:0.72rem 0;font-size:0.88rem;color:var(--muted);border-bottom:1px solid var(--border)}
+
+/* ═══════════════════════════════════════════════
+   404 PAGE
+═══════════════════════════════════════════════ */
+.page404{min-height:calc(100vh - 64px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}
+.num404{font-family:var(--font-head);font-size:clamp(6rem,18vw,12rem);font-weight:900;background:linear-gradient(135deg,var(--p1),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media(max-width:960px){
+  .nav-links{display:none}
+  .mobile-menu-btn{display:block}
+  .dash{flex-direction:column}
+  .sidebar{width:100%;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:0.6rem;min-width:0;gap:0.2rem}
+  .sidebar-section{display:none}
+  .sidebar-logo{display:none}
+  .dash-grid{grid-template-columns:repeat(2,1fr)}
+  .dash-two-col,.dash-main-side{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:2rem}
+  .contact-grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .dash-grid{grid-template-columns:1fr 1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .fcard{display:none}
+  .hero h1{font-size:2.2rem}
+  .stats-row{gap:1.5rem;padding:1.25rem 1.5rem}
+  .auth-form-row{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp 0.6s ease forwards}
+</style>
+</head>
+<body>
+
+<!-- Background blobs -->
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-close-btn" onclick="closeMobileNav()">✕</button>
+  <button class="mobile-nav-link" onclick="goto('home');closeMobileNav()">Home</button>
+  <button class="mobile-nav-link" onclick="goto('features');closeMobileNav()">Features</button>
+  <button class="mobile-nav-link" onclick="goto('about');closeMobileNav()">About</button>
+  <button class="mobile-nav-link" onclick="goto('pricing');closeMobileNav()">Pricing</button>
+  <button class="mobile-nav-link" onclick="goto('contact');closeMobileNav()">Contact</button>
+  <button class="mobile-nav-link" onclick="goto('dashboard');closeMobileNav()">Dashboard</button>
+  <button class="btn-primary" style="margin-top:1rem" onclick="goto('login');closeMobileNav()">Get Started Free</button>
+</div>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-logo" onclick="goto('home')">DeadlineAI</div>
+  <div class="nav-links">
+    <button class="nav-link" onclick="goto('home')">Home</button>
+    <button class="nav-link" onclick="goto('features')">Features</button>
+    <button class="nav-link" onclick="goto('about')">About</button>
+    <button class="nav-link" onclick="goto('pricing')">Pricing</button>
+    <button class="nav-link" onclick="goto('contact')">Contact</button>
+    <button class="nav-link" onclick="goto('dashboard')" style="color:var(--p1)">Dashboard</button>
+    <button class="nav-cta" onclick="goto('login')">Get Started Free</button>
+  </div>
+  <button class="mobile-menu-btn" onclick="document.getElementById('mobileNav').classList.add('open')">☰</button>
+</nav>
+
+<div id="app">
+
+<!-- ══════════════════════════════════════════
+     HOME PAGE
+══════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="fcard">
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.35rem"><span style="color:var(--green)">✓</span><span style="font-size:0.73rem;font-weight:600">Task Completed</span></div>
+      <div style="font-size:0.68rem;color:var(--muted)">Math Assignment — 2 hrs early</div>
+    </div>
+    <div class="fcard">
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.35rem"><span style="font-size:0.73rem">🤖</span><span style="font-size:0.73rem;font-weight:600">AI Suggestion</span></div>
+      <div style="font-size:0.68rem;color:var(--muted)">Start report now for best focus</div>
+    </div>
+    <div class="fcard">
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.35rem"><span style="color:#f59e0b">⚡</span><span style="font-size:0.73rem;font-weight:600">Streak: 21 days</span></div>
+      <div style="font-size:0.68rem;color:var(--muted)">Personal best! Keep going 🔥</div>
+    </div>
+
+    <div class="hero-badge"><span class="dot"></span>AI-Powered Productivity Platform</div>
+    <h1>Never Miss a Deadline.<br>Always <span class="grad">Finish First.</span></h1>
+    <p class="hero-sub">The AI companion that doesn't just remind you — it actively helps you plan, prioritize, and complete your work before deadlines hit.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="goto('login')">Start for Free →</button>
+      <button class="btn-secondary" onclick="goto('dashboard')">View Dashboard</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-num">98%</div><div class="stat-label">Deadline Hit Rate</div></div>
+      <div class="stat-item"><div class="stat-num">50K+</div><div class="stat-label">Active Users</div></div>
+      <div class="stat-item"><div class="stat-num">2.1M</div><div class="stat-label">Tasks Completed</div></div>
+      <div class="stat-item"><div class="stat-num">4.9★</div><div class="stat-label">Average Rating</div></div>
+    </div>
+  </div>
+
+  <!-- Problem Section -->
+  <div class="section" style="text-align:center">
+    <div class="section-tag">The Problem</div>
+    <h2 class="section-title">Productivity apps remind.<br>They don't <span style="color:var(--p1)">help you finish.</span></h2>
+    <p class="section-sub" style="margin:0 auto 3rem">You set a reminder. You snooze it. You miss the deadline. Again. The cycle repeats because no tool actually helps you complete the work.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;max-width:860px;margin:0 auto">
+      <div class="feat-card" style="text-align:left"><div class="feat-icon" style="background:rgba(239,68,68,0.1)">😰</div><h3>Last-minute panic</h3><p>83% of people procrastinate on critical tasks until it's almost too late.</p></div>
+      <div class="feat-card" style="text-align:left"><div class="feat-icon" style="background:rgba(245,158,11,0.1)">🔔</div><h3>Ignored reminders</h3><p>The average person dismisses 7+ productivity notifications every day.</p></div>
+      <div class="feat-card" style="text-align:left"><div class="feat-icon" style="background:rgba(108,99,255,0.1)">📉</div><h3>No real guidance</h3><p>Existing tools show what needs doing — not how to actually get it done.</p></div>
+      <div class="feat-card" style="text-align:left"><div class="feat-icon" style="background:rgba(0,229,255,0.1)">⏰</div><h3>Poor time estimates</h3><p>People underestimate task time by 40% on average, causing cascading delays.</p></div>
+    </div>
+  </div>
+
+  <!-- Features Section -->
+  <div class="section">
+    <div class="section-tag">Core Features</div>
+    <h2 class="section-title">Everything you need to<br><span style="color:var(--accent)">finish what you start</span></h2>
+    <p class="section-sub">Built for students, professionals, and entrepreneurs who want to stop missing deadlines forever.</p>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(108,99,255,0.15)">🧠</div><h3>AI Task Prioritization</h3><p>Intelligent ranking based on deadline urgency, effort, dependencies, and your energy levels throughout the day.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(0,229,255,0.1)">📅</div><h3>Smart Scheduling</h3><p>AI blocks your calendar automatically, fitting tasks into your natural energy rhythms and free slots.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(0,255,163,0.1)">🎯</div><h3>Goal Tracking</h3><p>Break big goals into micro-steps. AI suggests the next action every morning so you're never stuck.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(245,158,11,0.15)">⚡</div><h3>Context-Aware Reminders</h3><p>Reminders that know what you're doing. No interruptions during deep work — nudges when you're free.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(239,68,68,0.1)">🎤</div><h3>Voice Assistant</h3><p>Talk to DeadlineAI like a coach. Add tasks, check your schedule, get advice — all by voice.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(108,99,255,0.15)">⏱️</div><h3>Pomodoro + Time Blocking</h3><p>Built-in focus timer with AI-suggested work/break intervals tuned to your productivity patterns.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(0,255,163,0.1)">🏆</div><h3>Streak & Achievements</h3><p>Gamified productivity with streaks, badges, and milestones that make finishing work rewarding.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(0,229,255,0.1)">📊</div><h3>Productivity Analytics</h3><p>See where your time goes, your peak hours, completion rates, and weekly progress at a glance.</p></div>
+    </div>
+  </div>
+
+  <!-- How it Works -->
+  <div class="section" style="text-align:center">
+    <div class="section-tag">How It Works</div>
+    <h2 class="section-title">Four steps to a<br><span style="color:var(--green)">deadline-free life</span></h2>
+    <p class="section-sub" style="margin:0 auto 3.5rem">DeadlineAI learns your habits and actively guides you from task creation to completion.</p>
+    <div class="steps-grid">
+      <div class="step-item"><div class="step-num">1</div><div class="step-title">Add your tasks</div><p class="step-desc">Dump everything on your plate. Assignments, projects, meetings, bills. Voice or type — DeadlineAI captures it all.</p></div>
+      <div class="step-item"><div class="step-num">2</div><div class="step-title">AI plans your week</div><p class="step-desc">The AI analyzes deadlines, effort, and your availability to build a personalized schedule you can actually follow.</p></div>
+      <div class="step-item"><div class="step-num">3</div><div class="step-title">Execute with focus</div><p class="step-desc">Work in AI-optimized focus sessions with smart breaks, blocking distractions and tracking your progress in real time.</p></div>
+      <div class="step-item"><div class="step-num">4</div><div class="step-title">Never miss again</div><p class="step-desc">AI learns from every completed task, gets smarter about your patterns, and ensures future deadlines are always hit.</p></div>
+    </div>
+  </div>
+
+  <!-- Testimonials -->
+  <div class="section">
+    <div class="section-tag" style="display:block;text-align:center">Loved by thousands</div>
+    <h2 class="section-title" style="text-align:center">Real results from<br><span style="color:var(--p1)">real users</span></h2>
+    <div style="height:1.75rem"></div>
+    <div class="testi-grid">
+      <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-quote">I used to miss at least one deadline a week. After two months with DeadlineAI, I've hit every single one. The AI planning is genuinely life-changing.</p><div class="testi-author"><div class="testi-avatar" style="background:rgba(108,99,255,0.2);color:var(--p1)">SM</div><div><div class="testi-name">Sarah Mitchell</div><div class="testi-role">Product Manager, Stripe</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-quote">As a student juggling 6 courses, this app is the only reason I'm still sane. The AI breaks huge assignments into tiny steps and I actually finish them.</p><div class="testi-author"><div class="testi-avatar" style="background:rgba(0,229,255,0.1);color:var(--accent)">JK</div><div><div class="testi-name">James Kim</div><div class="testi-role">CS Student, MIT</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-quote">I run a 12-person startup and DeadlineAI is the first productivity tool that keeps the whole team accountable without being annoying about it.</p><div class="testi-author"><div class="testi-avatar" style="background:rgba(0,255,163,0.1);color:var(--green)">AL</div><div><div class="testi-name">Anika Larsson</div><div class="testi-role">CEO, Nordvault</div></div></div></div>
+    </div>
+  </div>
+
+  <!-- Pricing Preview -->
+  <div class="section" style="text-align:center">
+    <div class="section-tag">Pricing</div>
+    <h2 class="section-title">Start free, <span style="color:var(--p1)">scale as you grow</span></h2>
+    <p class="section-sub" style="margin:0 auto 1.5rem">No credit card required. Cancel anytime.</p>
+    <button class="btn-primary" onclick="goto('pricing')">View All Plans →</button>
+  </div>
+
+  <!-- FAQ -->
+  <div class="section" style="max-width:700px">
+    <div class="section-tag">FAQ</div>
+    <h2 class="section-title">Common questions</h2>
+    <div style="margin-top:2rem" id="faqContainer"></div>
+  </div>
+
+  <!-- Footer -->
+  <div style="padding:0 1rem">
+    <footer>
+      <div class="footer-grid">
+        <div>
+          <div class="nav-logo" style="font-size:1.3rem;display:inline-block;cursor:default">DeadlineAI</div>
+          <p style="color:var(--muted);font-size:0.84rem;line-height:1.72;margin-top:0.75rem;max-width:250px">The AI productivity companion that helps you plan, prioritize, and actually complete your work before deadlines.</p>
+          <div class="footer-socials" style="margin-top:1rem">
+            <div class="social-icon">𝕏</div>
+            <div class="social-icon">in</div>
+            <div class="social-icon">gh</div>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <button class="footer-link" onclick="goto('features')">Features</button>
+          <button class="footer-link" onclick="goto('pricing')">Pricing</button>
+          <button class="footer-link" onclick="goto('dashboard')">Dashboard</button>
+          <button class="footer-link">Changelog</button>
+          <button class="footer-link">API Docs</button>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <button class="footer-link" onclick="goto('about')">About</button>
+          <button class="footer-link" onclick="goto('contact')">Contact</button>
+          <button class="footer-link">Blog</button>
+          <button class="footer-link">Careers</button>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <button class="footer-link">Privacy Policy</button>
+          <button class="footer-link">Terms of Service</button>
+          <button class="footer-link">Cookie Policy</button>
+          <button class="footer-link">Security</button>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 DeadlineAI Inc. All rights reserved.</span>
+        <span>Made with ♥ for people who mean to finish</span>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FEATURES PAGE
+══════════════════════════════════════════ -->
+<div class="page" id="page-features">
+  <div class="section" style="padding-top:3rem">
+    <div class="section-tag">All Features</div>
+    <h1 class="section-title">Built to get things <span style="color:var(--accent)">done</span></h1>
+    <p class="section-sub">Every feature designed with one goal: make sure you finish your work on time, every time.</p>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(108,99,255,0.15)">🧠</div><h3>AI Task Prioritization</h3><p>Intelligent ranking based on deadline urgency, effort required, dependencies, and your energy levels throughout the day.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(0,229,255,0.1)">📅</div><h3>AI Scheduling</h3><p>Automatically blocks time on your calendar based on task priority, estimated effort, and your historical productivity patterns.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(0,255,163,0.1)">🎯</div><h3>Goal Tracking</h3><p>Set long-term goals and break them into weekly milestones. AI monitors progress and adjusts your schedule automatically.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(239,68,68,0.1)">🧬</div><h3>Habit Tracking</h3><p>Build productive daily habits with streak tracking, completion heatmaps, and AI-driven habit stacking suggestions.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(245,158,11,0.15)">⚡</div><h3>Context-Aware Reminders</h3><p>Smart reminders that respect your focus time, location, and current workload. Never interrupted at the wrong moment again.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(108,99,255,0.15)">🎤</div><h3>Voice Assistant</h3><p>Add tasks, create events, and ask for daily briefings hands-free with natural language voice commands.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(0,229,255,0.1)">🗓️</div><h3>Calendar Sync</h3><p>Two-way sync with Google Calendar, Outlook, and Apple Calendar. All your events and deadlines in one unified view.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(0,255,163,0.1)">⏱️</div><h3>Pomodoro Timer</h3><p>Focus sessions with AI-personalized work/break intervals. Tracks focus hours and shows your most productive times.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(239,68,68,0.1)">🧱</div><h3>Time Blocking</h3><p>Drag and drop tasks into time blocks on your calendar. AI suggests optimal block durations based on task complexity.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(245,158,11,0.15)">📊</div><h3>Productivity Analytics</h3><p>Weekly and monthly reports showing completion rates, focus hours, peak times, and AI-powered improvement suggestions.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(108,99,255,0.15)">🏆</div><h3>Achievements & Streaks</h3><p>Unlock badges, maintain streaks, and earn productivity scores. Make getting things done genuinely rewarding.</p></div>
+      <div class="feat-card"><div class="feat-icon" style="background:rgba(0,229,255,0.1)">🔔</div><h3>Notification Center</h3><p>All your alerts in one organized feed. Filter by urgency, task type, or source. Never miss anything that matters.</p></div>
+    </div>
+    <div style="text-align:center;margin-top:3rem">
+      <button class="btn-primary" onclick="goto('login')">Get All Features Free →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     DASHBOARD PAGE
+══════════════════════════════════════════ -->
+<div class="page" id="page-dashboard">
+  <div class="dash">
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-logo">DeadlineAI</div>
+      <div class="sidebar-section">Main</div>
+      <button class="sidebar-item si-active" onclick="showDashView('overview',this)"><span class="si-icon">📊</span>Overview</button>
+      <button class="sidebar-item" onclick="showDashView('tasks',this)"><span class="si-icon">✅</span>Tasks</button>
+      <button class="sidebar-item" onclick="showDashView('ai',this)"><span class="si-icon">🤖</span>AI Assistant</button>
+      <button class="sidebar-item" onclick="showDashView('calendar',this)"><span class="si-icon">📅</span>Calendar</button>
+      <button class="sidebar-item" onclick="showDashView('analytics',this)"><span class="si-icon">📈</span>Analytics</button>
+      <div class="sidebar-section">Tools</div>
+      <button class="sidebar-item" onclick="showDashView('habits',this)"><span class="si-icon">🔥</span>Habits</button>
+      <button class="sidebar-item" onclick="showDashView('goals',this)"><span class="si-icon">🎯</span>Goals</button>
+      <button class="sidebar-item" onclick="showDashView('timer',this)"><span class="si-icon">⏱️</span>Focus Timer</button>
+      <div class="sidebar-section">Account</div>
+      <button class="sidebar-item" onclick="goto('home')"><span class="si-icon">🏠</span>Back to Home</button>
+    </div>
+    <div class="dash-main" id="dashMain"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     AI ASSISTANT PAGE
+══════════════════════════════════════════ -->
+<div class="page" id="page-ai">
+  <div class="ai-page">
+    <div class="ai-header">
+      <div class="ai-avatar">🤖</div>
+      <div>
+        <div class="ai-title">DeadlineAI Coach</div>
+        <div class="ai-status"><span style="width:6px;height:6px;background:var(--green);border-radius:50%;display:inline-block"></span>Online — ready to help you finish</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:0.5rem">
+        <div class="icon-btn" title="Voice mode">🎤</div>
+        <div class="icon-btn" title="Clear chat" onclick="clearChat()">🗑</div>
+      </div>
+    </div>
+    <div class="ai-messages" id="aiMessages">
+      <div class="msg msg-ai">
+        <strong>Hey! 👋 I'm your DeadlineAI Coach.</strong><br><br>I can help you plan your day, break down complex tasks, optimize your schedule, predict which deadlines are at risk, and keep you accountable.<br><br>What would you like to tackle today?
+        <div class="msg-time">Just now</div>
+      </div>
+    </div>
+    <div class="ai-input-area">
+      <div class="ai-chips">
+        <button class="ai-chip" onclick="sendAiMsg('Plan my day')">📋 Plan my day</button>
+        <button class="ai-chip" onclick="sendAiMsg('Which deadlines are at risk?')">⚠️ At-risk deadlines</button>
+        <button class="ai-chip" onclick="sendAiMsg('Help me focus right now')">⏱️ Help me focus</button>
+        <button class="ai-chip" onclick="sendAiMsg('Break down my biggest project')">📦 Break down project</button>
+        <button class="ai-chip" onclick="sendAiMsg('Show my productivity score')">📊 Productivity score</button>
+      </div>
+      <div class="ai-input-row">
+        <input class="ai-input" id="aiInput" placeholder="Ask your AI coach anything..." onkeydown="if(event.key==='Enter')sendAiMsg()">
+        <button class="ai-send" onclick="sendAiMsg()">→</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CALENDAR PAGE
+══════════════════════════════════════════ -->
+<div class="page" id="page-calendar">
+  <div style="padding:2rem;max-width:860px;margin:0 auto">
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-title" id="calMonthLabel">June 2025</h1>
+        <div class="dash-greeting">Your deadlines, events &amp; assignments</div>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button class="filter-btn" onclick="changeMonth(-1)">← Prev</button>
+        <button class="filter-btn fb-active" onclick="goToday()">Today</button>
+        <button class="filter-btn" onclick="changeMonth(1)">Next →</button>
+      </div>
+    </div>
+    <div class="dash-card" style="margin-bottom:1.25rem">
+      <div class="cal-grid">
+        <div class="cal-day-head">Sun</div><div class="cal-day-head">Mon</div><div class="cal-day-head">Tue</div><div class="cal-day-head">Wed</div><div class="cal-day-head">Thu</div><div class="cal-day-head">Fri</div><div class="cal-day-head">Sat</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="dash-card">
+      <div class="card-title">Upcoming Events <span class="badge b-purple">This month</span></div>
+      <div id="calEvents"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ANALYTICS PAGE
+══════════════════════════════════════════ -->
+<div class="page" id="page-analytics">
+  <div style="padding:2rem;max-width:1000px;margin:0 auto">
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-title">Analytics</h1>
+        <div class="dash-greeting">Your productivity insights &amp; trends</div>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button class="filter-btn fb-active">This Week</button>
+        <button class="filter-btn">This Month</button>
+        <button class="filter-btn">All Time</button>
+      </div>
+    </div>
+    <div class="dash-grid" style="margin-bottom:1.25rem">
+      <div class="dash-card"><div class="ds-label">Completion Rate</div><div class="ds-num" style="color:var(--green)">87%</div><div class="ds-change" style="color:var(--green)">↑ 12% vs last week</div></div>
+      <div class="dash-card"><div class="ds-label">Focus Hours</div><div class="ds-num" style="color:var(--accent)">24.5h</div><div class="ds-change" style="color:var(--green)">↑ 3.2h vs last week</div></div>
+      <div class="dash-card"><div class="ds-label">Tasks Done</div><div class="ds-num">34</div><div class="ds-change" style="color:var(--green)">↑ 8 vs last week</div></div>
+      <div class="dash-card"><div class="ds-label">Productivity Score</div><div class="ds-num" style="color:var(--p1)">92</div><div class="ds-change" style="color:var(--green)">↑ 5 pts</div></div>
+    </div>
+    <div class="dash-two-col" style="margin-bottom:1rem">
+      <div class="dash-card">
+        <div class="card-title">Weekly Completions</div>
+        <div class="chart-bar-row" style="height:120px" id="analyticsChart"></div>
+        <div class="chart-labels"><div class="chart-label">Mon</div><div class="chart-label">Tue</div><div class="chart-label">Wed</div><div class="chart-label">Thu</div><div class="chart-label">Fri</div><div class="chart-label">Sat</div><div class="chart-label">Sun</div></div>
+      </div>
+      <div class="dash-card">
+        <div class="card-title">Task Breakdown</div>
+        <div class="donut-wrap">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="14"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="var(--p1)" stroke-width="14" stroke-dasharray="95 144" stroke-dashoffset="-36" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="var(--accent)" stroke-width="14" stroke-dasharray="50 144" stroke-dashoffset="-131" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="var(--green)" stroke-width="14" stroke-dasharray="35 144" stroke-dashoffset="-181" stroke-linecap="round"/>
+            <text x="50" y="46" text-anchor="middle" font-size="11" fill="#fff" font-weight="700" font-family="Poppins">87%</text>
+            <text x="50" y="58" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.5)" font-family="Inter">done</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--p1)"></div><span style="color:var(--muted);flex:1">Work</span><span style="font-weight:600">40%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div><span style="color:var(--muted);flex:1">Study</span><span style="font-weight:600">21%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div><span style="color:var(--muted);flex:1">Personal</span><span style="font-weight:600">15%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.2)"></div><span style="color:var(--muted);flex:1">Pending</span><span style="font-weight:600">24%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="card-title">🤖 AI Insights</div>
+      <div class="ai-sug"><div class="ai-sug-icon">💡</div><div class="ai-sug-text"><strong>Peak productivity window:</strong> You complete 68% more tasks between 9–11 AM. Schedule your hardest work during this window.</div></div>
+      <div class="ai-sug"><div class="ai-sug-icon">⚠️</div><div class="ai-sug-text"><strong>Friday pattern detected:</strong> Task completion drops 40% on Fridays. Consider blocking Friday afternoons for lighter tasks only.</div></div>
+      <div class="ai-sug"><div class="ai-sug-icon">🏆</div><div class="ai-sug-text"><strong>Streak milestone:</strong> You're on a 21-day streak! This puts you in the top 5% of DeadlineAI users globally.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PRICING PAGE
+══════════════════════════════════════════ -->
+<div class="page" id="page-pricing">
+  <div class="section" style="text-align:center;padding-top:3rem">
+    <div class="section-tag">Pricing</div>
+    <h1 class="section-title">Simple, honest pricing.<br><span style="color:var(--p1)">No surprises.</span></h1>
+    <p class="section-sub" style="margin:0 auto">Start free forever. Upgrade when you're ready. Cancel anytime.</p>
+    <div class="pricing-grid" style="text-align:left">
+      <div class="pricing-card">
+        <div class="pricing-name">Free</div>
+        <div class="pricing-price">$0<span>/mo</span></div>
+        <div class="pricing-desc">Perfect for individuals getting started.</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Up to 20 tasks/month</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Basic AI suggestions</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Pomodoro timer</div>
+        <div class="pricing-feat"><span class="chk">✓</span>7-day analytics</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Mobile app</div>
+        <div class="pricing-feat"><span class="dash">–</span><span style="color:var(--subtle)">Calendar sync</span></div>
+        <div class="pricing-feat"><span class="dash">–</span><span style="color:var(--subtle)">Voice assistant</span></div>
+        <button class="pricing-btn pricing-btn-outline" onclick="goto('login')">Get started free</button>
+      </div>
+      <div class="pricing-card featured">
+        <div class="pricing-badge">Most Popular</div>
+        <div class="pricing-name">Pro</div>
+        <div class="pricing-price">$12<span>/mo</span></div>
+        <div class="pricing-desc">For professionals who need the full AI experience.</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Unlimited tasks</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Full AI prioritization &amp; scheduling</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Calendar sync (Google, Outlook)</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Voice assistant</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Advanced analytics &amp; reports</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Goal &amp; habit tracking</div>
+        <div class="pricing-feat"><span class="chk">✓</span>AI chat coach</div>
+        <button class="pricing-btn pricing-btn-grad" onclick="goto('login')">Start 14-day free trial</button>
+      </div>
+      <div class="pricing-card">
+        <div class="pricing-name">Team</div>
+        <div class="pricing-price">$29<span>/mo</span></div>
+        <div class="pricing-desc">For small teams that need to stay aligned.</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Everything in Pro</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Up to 10 team members</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Shared team calendar</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Collaborative task boards</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Team analytics dashboard</div>
+        <div class="pricing-feat"><span class="chk">✓</span>Priority support</div>
+        <div class="pricing-feat"><span class="chk">✓</span>API access</div>
+        <button class="pricing-btn pricing-btn-outline" onclick="goto('login')">Start team trial</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ABOUT PAGE
+══════════════════════════════════════════ -->
+<div class="page" id="page-about">
+  <div style="padding:4rem 2rem 2rem;max-width:900px;margin:0 auto;text-align:center">
+    <div class="section-tag">Our Story</div>
+    <h1 class="section-title">Built by people who<br><span style="color:var(--p1)">missed too many deadlines</span></h1>
+    <p style="color:var(--muted);font-size:1.02rem;line-height:1.8;max-width:680px;margin:1.5rem auto">DeadlineAI was born from a missed thesis deadline, a late client proposal, and one too many 2 AM panic sessions. We built the tool we desperately needed: one that doesn't just remind you, but actively helps you get things done.</p>
+  </div>
+  <div class="section" style="padding-top:1rem">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1.2rem;margin-bottom:3rem">
+      <div class="feat-card" style="text-align:center"><div style="font-size:2.2rem;font-weight:800;font-family:var(--font-head);color:var(--p1)">2024</div><div style="font-size:0.82rem;color:var(--muted)">Founded</div></div>
+      <div class="feat-card" style="text-align:center"><div style="font-size:2.2rem;font-weight:800;font-family:var(--font-head);color:var(--accent)">50K+</div><div style="font-size:0.82rem;color:var(--muted)">Active Users</div></div>
+      <div class="feat-card" style="text-align:center"><div style="font-size:2.2rem;font-weight:800;font-family:var(--font-head);color:var(--green)">2.1M</div><div style="font-size:0.82rem;color:var(--muted)">Tasks Completed</div></div>
+      <div class="feat-card" style="text-align:center"><div style="font-size:2.2rem;font-weight:800;font-family:var(--font-head);color:var(--p2)">18</div><div style="font-size:0.82rem;color:var(--muted)">Team Members</div></div>
+    </div>
+    <div class="section-tag">Our Mission</div>
+    <h2 class="section-title">We don't sell reminders.<br>We sell <span style="color:var(--accent)">results.</span></h2>
+    <p class="section-sub">Every feature we build answers one question: does this actually help someone complete their work? If the answer is no, it doesn't ship.</p>
+    <div class="section-tag" style="margin-top:2.5rem;display:block">The Team</div>
+    <h2 class="section-title">People behind<br><span style="color:var(--p1)">the AI</span></h2>
+    <div class="team-grid">
+      <div class="team-card"><div class="team-avatar" style="background:rgba(108,99,255,0.15)">👩‍💻</div><div class="team-name">Priya Nair</div><div class="team-role">CEO &amp; Co-founder</div><div class="team-detail">Ex-Google PM · Stanford CS</div></div>
+      <div class="team-card"><div class="team-avatar" style="background:rgba(0,229,255,0.1)">👨‍🔬</div><div class="team-name">Marcus Chen</div><div class="team-role">CTO &amp; Co-founder</div><div class="team-detail">Ex-OpenAI · MIT PhD</div></div>
+      <div class="team-card"><div class="team-avatar" style="background:rgba(0,255,163,0.1)">👩‍🎨</div><div class="team-name">Sofia Reyes</div><div class="team-role">Head of Design</div><div class="team-detail">Ex-Figma · RCA Graduate</div></div>
+      <div class="team-card"><div class="team-avatar" style="background:rgba(245,158,11,0.15)">👨‍💼</div><div class="team-name">James O'Brien</div><div class="team-role">Head of Growth</div><div class="team-detail">Ex-Stripe · Y Combinator</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CONTACT PAGE
+══════════════════════════════════════════ -->
+<div class="page" id="page-contact">
+  <div style="padding:3rem 2rem;max-width:1050px;margin:0 auto">
+    <div class="section-tag">Get in Touch</div>
+    <h1 class="section-title">We'd love to<br><span style="color:var(--p1)">hear from you</span></h1>
+    <div class="contact-grid" style="margin-top:2.5rem">
+      <div>
+        <h2 style="font-family:var(--font-head);font-size:1.4rem;font-weight:800;margin-bottom:0.9rem">Let's talk</h2>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.72;margin-bottom:1.75rem">Have a question, feature request, or partnership opportunity? We usually respond within 24 hours.</p>
+        <div class="contact-item"><span style="font-size:1.1rem;margin-right:0.2rem">📧</span>hello@deadlineai.com</div>
+        <div class="contact-item"><span style="font-size:1.1rem;margin-right:0.2rem">💬</span>Live chat — Mon–Fri 9am–6pm EST</div>
+        <div class="contact-item"><span style="font-size:1.1rem;margin-right:0.2rem">🐦</span>@deadlineai on X</div>
+        <div class="contact-item"><span style="font-size:1.1rem;margin-right:0.2rem">📍</span>San Francisco, CA</div>
+        <div style="margin-top:1.75rem;padding:1.1rem;background:linear-gradient(135deg,rgba(108,99,255,0.1),rgba(0,229,255,0.04));border:1px solid rgba(108,99,255,0.2);border-radius:14px">
+          <div style="font-weight:600;margin-bottom:0.38rem;font-size:0.9rem">🚀 Hackathon demo?</div>
+          <div style="font-size:0.84rem;color:var(--muted)">We're presenting at national hackathons. Email us for a live demo session.</div>
+        </div>
+      </div>
+      <div class="dash-card">
+        <div class="form-group"><div class="form-label">Your name</div><input class="form-input" placeholder="Alex Johnson"></div>
+        <div class="form-group"><div class="form-label">Email address</div><input class="form-input" type="email" placeholder="alex@example.com"></div>
+        <div class="form-group"><div class="form-label">Subject</div>
+          <select class="form-select"><option>General inquiry</option><option>Feature request</option><option>Bug report</option><option>Partnership</option><option>Press</option></select>
+        </div>
+        <div class="form-group"><div class="form-label">Message</div><textarea class="form-textarea" rows="5" placeholder="Tell us what's on your mind..."></textarea></div>
+        <button class="btn-primary" style="width:100%;margin-top:0.25rem" id="contactSendBtn" onclick="handleContactSend()">Send message →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LOGIN PAGE — FULLY FIXED
+══════════════════════════════════════════ -->
+<div class="page" id="page-login">
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo-row"><span class="auth-logo">DeadlineAI</span></div>
+
+      <!-- Tab switcher -->
+      <div class="auth-tabs">
+        <button class="auth-tab at-active" id="tabLogin" onclick="authSwitchTab('login')">Sign in</button>
+        <button class="auth-tab" id="tabSignup" onclick="authSwitchTab('signup')">Create account</button>
+      </div>
+
+      <!-- ── LOGIN FORM ── -->
+      <div id="loginPanel">
+        <!-- Main login form -->
+        <div id="loginFormWrap">
+          <div class="auth-title">Welcome back</div>
+          <div class="auth-sub">Sign in to keep finishing things</div>
+
+          <button class="social-btn" onclick="handleSocialAuth('Google','login')">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Continue with Google
+          </button>
+          <button class="social-btn" onclick="handleSocialAuth('GitHub','login')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            Continue with GitHub
+          </button>
+
+          <div class="auth-divider">or sign in with email</div>
+
+          <div class="auth-form-group">
+            <label class="auth-label" for="loginEmail">Email address</label>
+            <input class="auth-input" id="loginEmail" type="email" placeholder="you@example.com" oninput="authClearErr('loginEmailErr','loginEmail')">
+            <div class="field-err" id="loginEmailErr">Please enter a valid email address.</div>
+          </div>
+
+          <div class="auth-form-group">
+            <label class="auth-label" for="loginPwd">Password</label>
+            <div class="auth-input-wrap">
+              <input class="auth-input" id="loginPwd" type="password" placeholder="Your password" oninput="authClearErr('loginPwdErr','loginPwd')">
+              <button class="auth-eye" type="button" onclick="authTogglePwd('loginPwd',this)" aria-label="Toggle password visibility">👁</button>
+            </div>
+            <div class="field-err" id="loginPwdErr">Password is required.</div>
+          </div>
+
+          <div class="forgot-link-row">
+            <button class="a-link" onclick="showForgotForm()">Forgot password?</button>
+          </div>
+
+          <button class="auth-submit" id="loginSubmitBtn" onclick="handleLogin()">
+            <span class="a-btn-text">Sign in →</span>
+            <div class="auth-spinner"></div>
+          </button>
+
+          <div class="auth-footer-link">
+            Don't have an account? <button class="a-link" onclick="authSwitchTab('signup')">Sign up free</button>
+          </div>
+        </div>
+
+        <!-- Forgot password sub-form -->
+        <div id="forgotFormWrap">
+          <div class="auth-title" style="font-size:1.15rem">Reset your password</div>
+          <div class="auth-sub">Enter your email and we'll send a reset link.</div>
+          <div class="auth-form-group">
+            <label class="auth-label" for="forgotEmail">Email address</label>
+            <input class="auth-input" id="forgotEmail" type="email" placeholder="you@example.com" oninput="authClearErr('forgotEmailErr','forgotEmail')">
+            <div class="field-err" id="forgotEmailErr">Please enter a valid email address.</div>
+          </div>
+          <button class="auth-submit" id="forgotSubmitBtn" onclick="handleForgot()">
+            <span class="a-btn-text">Send reset link</span>
+            <div class="auth-spinner"></div>
+          </button>
+          <div class="auth-footer-link" style="margin-top:0.75rem">
+            <button class="a-link" onclick="showLoginForm()">← Back to sign in</button>
+          </div>
+        </div>
+
+        <!-- Login success -->
+        <div class="auth-success" id="loginSuccess">
+          <div class="success-icon-wrap">✓</div>
+          <div class="success-title">You're in! 🎉</div>
+          <div class="success-sub">Welcome back to DeadlineAI.<br>Let's go finish some work.</div>
+          <button class="success-go-btn" onclick="goto('dashboard')">Open Dashboard →</button>
+        </div>
+      </div>
+
+      <!-- ── SIGNUP FORM ── -->
+      <div id="signupPanel" style="display:none">
+        <div id="signupFormWrap">
+          <div class="auth-title">Start finishing things</div>
+          <div class="auth-sub">Free forever · No credit card needed</div>
+
+          <button class="social-btn" onclick="handleSocialAuth('Google','signup')">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Sign up with Google
+          </button>
+          <button class="social-btn" onclick="handleSocialAuth('GitHub','signup')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            Sign up with GitHub
+          </button>
+
+          <div class="auth-divider">or sign up with email</div>
+
+          <div class="auth-form-row">
+            <div class="auth-form-group">
+              <label class="auth-label" for="signupFirst">First name</label>
+              <input class="auth-input" id="signupFirst" type="text" placeholder="Alex" oninput="authClearErr('signupFirstErr','signupFirst')">
+              <div class="field-err" id="signupFirstErr">Required.</div>
+            </div>
+            <div class="auth-form-group">
+              <label class="auth-label" for="signupLast">Last name</label>
+              <input class="auth-input" id="signupLast" type="text" placeholder="Johnson" oninput="authClearErr('signupLastErr','signupLast')">
+              <div class="field-err" id="signupLastErr">Required.</div>
+            </div>
+          </div>
+
+          <div class="auth-form-group">
+            <label class="auth-label" for="signupEmail">Email address</label>
+            <input class="auth-input" id="signupEmail" type="email" placeholder="you@example.com" oninput="authClearErr('signupEmailErr','signupEmail')">
+            <div class="field-err" id="signupEmailErr">Please enter a valid email address.</div>
+          </div>
+
+          <div class="auth-form-group">
+            <label class="auth-label" for="signupPwd">Password</label>
+            <div class="auth-input-wrap">
+              <input class="auth-input" id="signupPwd" type="password" placeholder="Minimum 8 characters" oninput="onSignupPwdInput(this)" oninput="authClearErr('signupPwdErr','signupPwd');onSignupPwdInput(this)">
+              <button class="auth-eye" type="button" onclick="authTogglePwd('signupPwd',this)" aria-label="Toggle password visibility">👁</button>
+            </div>
+            <div class="field-err" id="signupPwdErr">Password must be at least 8 characters.</div>
+            <div class="pwd-strength" id="pwdStrengthWrap">
+              <div class="pwd-bars">
+                <div class="pwd-bar" id="pBar1"></div><div class="pwd-bar" id="pBar2"></div>
+                <div class="pwd-bar" id="pBar3"></div><div class="pwd-bar" id="pBar4"></div>
+              </div>
+              <div class="pwd-label-text" id="pwdStrengthLabel">Password strength</div>
+            </div>
+          </div>
+
+          <div class="auth-form-group">
+            <label class="auth-label" for="signupConfirm">Confirm password</label>
+            <div class="auth-input-wrap">
+              <input class="auth-input" id="signupConfirm" type="password" placeholder="Repeat your password" oninput="authClearErr('signupConfirmErr','signupConfirm')">
+              <button class="auth-eye" type="button" onclick="authTogglePwd('signupConfirm',this)" aria-label="Toggle password visibility">👁</button>
+            </div>
+            <div class="field-err" id="signupConfirmErr">Passwords don't match.</div>
+          </div>
+
+          <div class="check-row">
+            <input type="checkbox" id="agreeTerms">
+            <label for="agreeTerms">I agree to the <a>Terms of Service</a> and <a>Privacy Policy</a></label>
+          </div>
+          <div class="field-err" id="termsErr" style="margin-top:-0.45rem;margin-bottom:0.7rem">You must agree to continue.</div>
+
+          <button class="auth-submit" id="signupSubmitBtn" onclick="handleSignup()">
+            <span class="a-btn-text">Create free account →</span>
+            <div class="auth-spinner"></div>
+          </button>
+
+          <div class="auth-footer-link">
+            Already have an account? <button class="a-link" onclick="authSwitchTab('login')">Sign in</button>
+          </div>
+          <div class="auth-legal">By signing up, you agree to our <a>Terms of Service</a> and <a>Privacy Policy</a>.</div>
+        </div>
+
+        <!-- Signup success -->
+        <div class="auth-success" id="signupSuccess">
+          <div class="success-icon-wrap">🚀</div>
+          <div class="success-title">Account created!</div>
+          <div class="success-sub">Welcome to DeadlineAI, <span id="welcomeUserName">Alex</span>!<br>Your productivity journey starts now.</div>
+          <button class="success-go-btn" onclick="goto('dashboard')">Go to Dashboard →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     404 PAGE
+══════════════════════════════════════════ -->
+<div class="page" id="page-404">
+  <div class="page404">
+    <div class="num404">404</div>
+    <h2 style="font-family:var(--font-head);font-size:1.5rem;margin:1rem 0 0.5rem">Deadline not found</h2>
+    <p style="color:var(--muted);margin-bottom:2rem">This page is either missing or running late. Classic.</p>
+    <button class="btn-primary" onclick="goto('home')">← Back to safety</button>
+  </div>
+</div>
+
+<!-- Task Modal -->
+<div class="modal-overlay" id="taskModal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h2>✨ Add New Task</h2>
+    <div class="form-group">
+      <div class="form-label">Task title</div>
+      <input class="form-input" id="modalTaskTitle" placeholder="e.g. Write project proposal">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">Priority</div>
+        <select class="form-select" id="modalPriority">
+          <option value="urgent">🔴 Urgent</option>
+          <option value="high">🟡 High</option>
+          <option value="normal" selected>🟢 Normal</option>
+          <option value="low">⚪ Low</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Category</div>
+        <select class="form-select" id="modalCategory">
+          <option>Work</option><option>Study</option><option>Personal</option><option>Health</option><option>Finance</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">Deadline</div>
+        <input class="form-input" type="date" id="modalDeadline">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Est. hours</div>
+        <input class="form-input" type="number" id="modalHours" placeholder="2" min="0.1" step="0.5">
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Notes</div>
+      <textarea class="form-textarea" rows="2" placeholder="Additional context..."></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-save" onclick="addTask()">Add Task ✓</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end #app -->
+
+<script>
+/* ═══════════════════════════════════════════
+   ROUTING
+═══════════════════════════════════════════ */
+let currentPage = 'home';
+
+function goto(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) { el.classList.add('active'); currentPage = page; }
+  else { document.getElementById('page-404').classList.add('active'); currentPage = '404'; }
+  window.scrollTo(0, 0);
+  if (page === 'dashboard') initDash();
+  if (page === 'calendar') initCalendar();
+  if (page === 'analytics') initAnalytics();
+  if (page === 'login') resetAuthForms();
+}
+
+function closeMobileNav() {
+  document.getElementById('mobileNav').classList.remove('open');
+}
+
+/* ═══════════════════════════════════════════
+   FAQ
+═══════════════════════════════════════════ */
+const FAQS = [
+  { q: 'Is DeadlineAI free to use?', a: 'Yes! The Free plan gives you up to 20 tasks per month with basic AI suggestions, forever. No credit card needed to get started.' },
+  { q: 'How does the AI prioritization work?', a: 'Our AI analyzes your deadlines, estimated effort, task dependencies, and your historical productivity patterns to automatically rank and schedule your tasks for maximum efficiency.' },
+  { q: 'Does it sync with Google Calendar?', a: 'Yes — Pro and Team plans include two-way sync with Google Calendar, Microsoft Outlook, and Apple Calendar.' },
+  { q: 'Can I use it on mobile?', a: 'Absolutely. DeadlineAI is fully responsive and works on any device. Native iOS and Android apps are coming soon.' },
+  { q: 'How is this different from Notion or ClickUp?', a: 'Those tools help you organize and track tasks. DeadlineAI actively helps you complete them — through AI scheduling, focus sessions, predictive alerts, and personalized coaching based on your work patterns.' },
+  { q: 'Is my data secure?', a: 'Yes. All data is encrypted in transit and at rest. We use enterprise-grade security and never sell your personal data to third parties.' },
+];
+
+function buildFAQ() {
+  const el = document.getElementById('faqContainer');
+  if (!el) return;
+  el.innerHTML = FAQS.map((f, i) => `
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFAQ(${i})">
+        <span>${f.q}</span>
+        <span class="faq-arrow" id="fa-${i}">▾</span>
+      </button>
+      <div class="faq-a" id="faq-a-${i}">${f.a}</div>
+    </div>`).join('');
+}
+
+function toggleFAQ(i) {
+  const ans = document.getElementById('faq-a-' + i);
+  const arr = document.getElementById('fa-' + i);
+  const open = ans.classList.toggle('open');
+  arr.style.transform = open ? 'rotate(180deg)' : '';
+}
+
+/* ═══════════════════════════════════════════
+   TASK DATA
+═══════════════════════════════════════════ */
+let tasks = [
+  { id: 1, title: 'Submit CS Assignment', priority: 'urgent', category: 'Study', deadline: '2025-06-15', hours: 3, done: false },
+  { id: 2, title: 'Prepare investor deck', priority: 'high', category: 'Work', deadline: '2025-06-18', hours: 5, done: false },
+  { id: 3, title: 'Pay electricity bill', priority: 'normal', category: 'Finance', deadline: '2025-06-20', hours: 0.1, done: true },
+  { id: 4, title: 'Morning run', priority: 'low', category: 'Health', deadline: '2025-06-14', hours: 0.5, done: true },
+  { id: 5, title: 'Read research papers', priority: 'high', category: 'Study', deadline: '2025-06-22', hours: 4, done: false },
+  { id: 6, title: 'Team standup prep', priority: 'urgent', category: 'Work', deadline: '2025-06-14', hours: 0.5, done: false },
+];
+let nextTaskId = 10;
+
+/* ═══════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════ */
+let timerSecs = 25 * 60, timerRunning = false, timerInterval = null, timerMode = 'work';
+let dashView = 'overview';
+let notifOpen = false;
+
+function initDash() {
+  renderDashView(dashView);
+}
+
+function showDashView(view, btn) {
+  dashView = view;
+  document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('si-active'));
+  if (btn) btn.classList.add('si-active');
+  if (view === 'ai') { goto('ai'); return; }
+  if (view === 'calendar') { goto('calendar'); return; }
+  if (view === 'analytics') { goto('analytics'); return; }
+  renderDashView(view);
+}
+
+function renderDashView(view) {
+  const main = document.getElementById('dashMain');
+  if (!main) return;
+  if (view === 'overview') main.innerHTML = buildOverviewHTML();
+  else if (view === 'tasks') main.innerHTML = buildTasksHTML();
+  else if (view === 'habits') main.innerHTML = buildHabitsHTML();
+  else if (view === 'goals') main.innerHTML = buildGoalsHTML();
+  else if (view === 'timer') main.innerHTML = buildTimerHTML();
+  postRenderDash();
+}
+
+function postRenderDash() {
+  // Mini chart
+  const mc = document.getElementById('miniChart');
+  if (mc) {
+    const vals = [5, 8, 6, 9, 7, 4, 6];
+    const max = Math.max(...vals);
+    mc.innerHTML = vals.map(v => `<div class="chart-bar" style="height:${Math.round(v/max*100)}%"></div>`).join('');
+  }
+  // Update timer display
+  const td = document.getElementById('timerDispDash');
+  if (td) td.textContent = fmtTime(timerSecs);
+  const prog = document.getElementById('timerProgDash');
+  if (prog) { const total = timerMode==='work'?25*60:timerMode==='short'?5*60:15*60; prog.style.width=(timerSecs/total*100)+'%'; }
+}
+
+function buildOverviewHTML() {
+  const done = tasks.filter(t => t.done).length;
+  const urgent = tasks.filter(t => t.priority === 'urgent' && !t.done).length;
+  return `
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">Good morning, Alex 👋</div>
+      <div class="dash-greeting">Sunday, June 28 · ${done}/${tasks.length} tasks done today</div>
+    </div>
+    <div class="dash-actions">
+      <div class="icon-btn" style="position:relative" onclick="toggleNotifPanel(event)">
+        🔔<span class="notif-dot"></span>
+        <div class="notif-panel" id="notifPanel" style="display:none">
+          <div class="notif-head">Notifications</div>
+          <div class="notif-item"><div style="display:flex;gap:0.5rem"><div class="notif-indicator"></div><div><div class="notif-title">CS Assignment due in 2 days</div><div class="notif-sub">Start now — AI estimates 3h of work</div></div></div></div>
+          <div class="notif-item"><div class="notif-title">🔥 21-day streak!</div><div class="notif-sub">You're in the top 5% of users</div></div>
+          <div class="notif-item"><div class="notif-title">AI optimized your schedule</div><div class="notif-sub">3 tasks rescheduled for better focus time</div></div>
+        </div>
+      </div>
+      <div class="icon-btn">🔍</div>
+      <div class="icon-btn">⚙️</div>
+      <button class="nav-cta" onclick="openModal()">+ Add Task</button>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="dash-card"><div class="ds-label">Pending tasks</div><div class="ds-num">${tasks.filter(t=>!t.done).length}</div><div class="ds-change" style="color:var(--muted)">need attention</div></div>
+    <div class="dash-card"><div class="ds-label">Urgent</div><div class="ds-num" style="color:#ef4444">${urgent}</div><div class="ds-change" style="color:#ef4444">act now</div></div>
+    <div class="dash-card"><div class="ds-label">Streak</div><div class="ds-num" style="color:#f59e0b">21🔥</div><div class="ds-change" style="color:var(--green)">personal best!</div></div>
+    <div class="dash-card"><div class="ds-label">Score</div><div class="ds-num" style="color:var(--p1)">92</div><div class="ds-change" style="color:var(--green)">↑ 5 pts</div></div>
+  </div>
+
+  <div class="dash-main-side">
+    <div>
+      <div class="dash-card" style="margin-bottom:1rem">
+        <div class="card-title">Today's Tasks <button onclick="openModal()" style="background:var(--card-hover);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0.18rem 0.55rem;font-size:0.73rem;cursor:pointer;font-family:var(--font-body)">+ Add</button></div>
+        ${tasks.map(t => `
+        <div class="task-item">
+          <div class="task-check ${t.done?'t-done':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>
+          <div class="task-text ${t.done?'t-done':''}">${t.title}</div>
+          <span class="badge ${t.priority==='urgent'?'b-red':t.priority==='high'?'b-amber':'b-green'}">${t.priority}</span>
+        </div>`).join('')}
+      </div>
+      <div class="dash-card">
+        <div class="card-title">🤖 AI Suggestions</div>
+        <div class="ai-sug" onclick="goto('ai')"><div class="ai-sug-icon">⚡</div><div class="ai-sug-text"><strong>CS Assignment due in 2 days.</strong> Start in the next 30 min during your peak focus window (9–11 AM).</div></div>
+        <div class="ai-sug" onclick="goto('ai')"><div class="ai-sug-icon">📅</div><div class="ai-sug-text"><strong>Your afternoon is free.</strong> I've blocked 2–5 PM for the investor deck. Tap to confirm.</div></div>
+        <div class="ai-sug" onclick="showDashView('timer',null)"><div class="ai-sug-icon">⏱️</div><div class="ai-sug-text"><strong>Focus session ready.</strong> Start a 25-min Pomodoro on "Team standup prep" right now.</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="dash-card" style="margin-bottom:1rem">
+        <div class="card-title">Focus Timer</div>
+        <div style="text-align:center;padding:0.75rem 0">
+          <div class="timer-num" id="timerDispDash">${fmtTime(timerSecs)}</div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:0.2rem">Pomodoro · Work session</div>
+          <div class="prog-bar" style="margin-top:0.75rem"><div class="prog-fill" id="timerProgDash" style="width:100%;background:linear-gradient(90deg,var(--p1),var(--accent))"></div></div>
+        </div>
+        <div class="timer-btns">
+          <button class="timer-btn tb-active" id="dashTimerStartBtn" onclick="toggleDashTimer()">▶ Start</button>
+          <button class="timer-btn" onclick="resetDashTimer()">↺ Reset</button>
+        </div>
+      </div>
+      <div class="dash-card" style="margin-bottom:1rem">
+        <div class="card-title">Weekly Progress</div>
+        <div class="chart-bar-row" style="height:75px" id="miniChart"></div>
+        <div class="chart-labels"><div class="chart-label">M</div><div class="chart-label">T</div><div class="chart-label">W</div><div class="chart-label">T</div><div class="chart-label">F</div><div class="chart-label">S</div><div class="chart-label">S</div></div>
+        <div style="margin-top:0.75rem;display:flex;gap:0.4rem;flex-wrap:wrap">
+          <span class="badge b-green" style="padding:0.28rem 0.6rem">87% complete</span>
+          <span class="badge b-purple" style="padding:0.28rem 0.6rem">34 tasks done</span>
+        </div>
+      </div>
+      <div class="streak-display">
+        <div style="font-size:1.75rem">🔥</div>
+        <div><div class="streak-num">21</div><div class="streak-label">day streak</div></div>
+        <div style="margin-left:auto;font-size:0.76rem;color:var(--muted)">Personal best!</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildTasksHTML() {
+  return `
+  <div class="tasks-page">
+    <div class="dash-header">
+      <div><div class="dash-title">Task Planner</div><div class="dash-greeting">${tasks.filter(t=>!t.done).length} pending · ${tasks.filter(t=>t.done).length} completed</div></div>
+      <div class="dash-actions"><button class="nav-cta" onclick="openModal()">+ New Task</button></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:0.75rem">
+      <div class="task-filters">
+        <button class="filter-btn fb-active">All</button>
+        <button class="filter-btn">Urgent</button>
+        <button class="filter-btn">Work</button>
+        <button class="filter-btn">Study</button>
+        <button class="filter-btn">Done</button>
+      </div>
+    </div>
+    <div class="tasks-list">
+      ${tasks.map(t => `
+      <div class="task-row">
+        <div class="task-pri-bar" style="background:${t.priority==='urgent'?'#ef4444':t.priority==='high'?'#f59e0b':'var(--green)'}"></div>
+        <div class="task-check ${t.done?'t-done':''}" onclick="toggleTask2(${t.id})">${t.done?'✓':''}</div>
+        <div class="task-row-info">
+          <div class="task-row-title" style="${t.done?'text-decoration:line-through;color:var(--muted)':''}">${t.title}</div>
+          <div class="task-row-meta">
+            <span>📁 ${t.category}</span>
+            <span>📅 ${t.deadline}</span>
+            <span>⏱ ${t.hours}h</span>
+          </div>
+        </div>
+        <span class="badge ${t.priority==='urgent'?'b-red':t.priority==='high'?'b-amber':t.done?'b-green':'b-blue'}">${t.done?'Done':t.priority}</span>
+        <div style="display:flex;gap:0.4rem">
+          <div class="icon-btn" style="width:30px;height:30px;border-radius:7px;font-size:0.8rem" onclick="deleteTask(${t.id})">🗑</div>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function buildHabitsHTML() {
+  const habits = ['Morning run', 'Read 30 min', 'Drink 8 cups water', 'Meditate', 'No social media PM', 'Deep work 2h'];
+  const days = ['M','T','W','T','F','S','S'];
+  const data = [[1,1,1,0,1,1,0],[1,0,1,1,1,0,1],[0,1,1,1,0,1,1],[1,1,0,1,1,1,0],[1,0,1,0,1,1,1],[1,1,1,0,0,1,0]];
+  return `
+  <div class="dash-header"><div><div class="dash-title">Habit Tracker</div><div class="dash-greeting">Build your daily productive habits</div></div></div>
+  <div class="dash-card" style="margin-bottom:1rem">
+    <div class="card-title">This week's habits</div>
+    <div style="display:flex;gap:4px;margin-bottom:0.5rem;padding-left:140px">${days.map(d=>`<div style="width:24px;text-align:center;font-size:0.65rem;color:var(--muted)">${d}</div>`).join('')}</div>
+    ${habits.map((h,hi)=>`
+    <div class="habit-row">
+      <div class="habit-name" style="min-width:130px">${h}</div>
+      <div class="habit-dots">${data[hi].map((c,di)=>`<div class="habit-dot ${c?'hd-done':''}" onclick="this.classList.toggle('hd-done')">${c?'✓':''}</div>`).join('')}</div>
+    </div>`).join('')}
+  </div>
+  <div class="streak-display"><div style="font-size:1.75rem">🔥</div><div><div class="streak-num">21</div><div class="streak-label">day streak</div></div><div style="margin-left:auto;font-size:0.78rem;color:var(--muted)">Personal best! Keep going →</div></div>`;
+}
+
+function buildGoalsHTML() {
+  const goals = [
+    { title: 'Ship DeadlineAI MVP', desc: 'Complete all core features and deploy to production', progress: 72, color: 'var(--p1)' },
+    { title: 'Read 12 books this year', desc: 'Currently on book 7 of 12', progress: 58, color: 'var(--accent)' },
+    { title: 'Get fit for summer', desc: 'Run 5km three times per week', progress: 45, color: 'var(--green)' },
+    { title: 'Learn Spanish', desc: 'Reach B1 level by year end', progress: 28, color: '#f59e0b' },
+  ];
+  return `
+  <div class="dash-header">
+    <div><div class="dash-title">Goal Tracker</div><div class="dash-greeting">Your big-picture objectives</div></div>
+    <div class="dash-actions"><button class="nav-cta">+ New Goal</button></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:1rem">
+    ${goals.map(g=>`
+    <div class="dash-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem">
+        <div>
+          <div style="font-size:0.92rem;font-weight:600">${g.title}</div>
+          <div style="font-size:0.76rem;color:var(--muted);margin-top:0.15rem">${g.desc}</div>
+        </div>
+        <div style="font-size:1.3rem;font-weight:800;font-family:var(--font-head);color:${g.color}">${g.progress}%</div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${g.progress}%;background:${g.color}"></div></div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function buildTimerHTML() {
+  const modes = [['work','25m'],['short','5m'],['long','15m']];
+  return `
+  <div class="dash-header"><div><div class="dash-title">Focus Timer</div><div class="dash-greeting">Pomodoro technique · Deep work sessions</div></div></div>
+  <div style="max-width:360px;margin:0 auto">
+    <div class="dash-card" style="text-align:center;padding:2.5rem 1.75rem">
+      <div style="display:flex;gap:0.45rem;justify-content:center;margin-bottom:2rem">
+        ${modes.map(([m,l])=>`<button class="timer-btn ${m===timerMode?'tb-active':''}" id="tmode-${m}" onclick="setTimerMode('${m}')">${l === '25m'?'Work 25m':l==='5m'?'Break 5m':'Long 15m'}</button>`).join('')}
+      </div>
+      <svg width="180" height="180" style="display:block;margin:0 auto 1.5rem">
+        <circle cx="90" cy="90" r="80" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+        <circle cx="90" cy="90" r="80" fill="none" stroke="url(#tGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="503" id="timerRing" stroke-dashoffset="0" transform="rotate(-90 90 90)"/>
+        <defs><linearGradient id="tGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--p1)"/><stop offset="100%" stop-color="var(--accent)"/></linearGradient></defs>
+        <text x="90" y="94" text-anchor="middle" font-size="28" fill="#fff" font-weight="700" font-family="Poppins" id="timerCirc">${fmtTime(timerSecs)}</text>
+      </svg>
+      <div class="timer-btns" style="justify-content:center">
+        <button class="timer-btn tb-active" id="bigTimerStart" onclick="toggleBigTimer()" style="padding:0.55rem 2rem;font-size:0.95rem">▶ Start</button>
+        <button class="timer-btn" onclick="resetBigTimer()" style="padding:0.55rem 1.4rem">↺</button>
+      </div>
+      <div style="margin-top:1.5rem;font-size:0.78rem;color:var(--muted)">Session 3 of 4 today · 2.5h focused total</div>
+    </div>
+  </div>`;
+}
+
+/* ── Timer Logic ── */
+function fmtTime(s) {
+  return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+}
+function timerTotal() { return timerMode==='work'?25*60:timerMode==='short'?5*60:15*60; }
+
+function toggleDashTimer() {
+  timerRunning = !timerRunning;
+  const btn = document.getElementById('dashTimerStartBtn');
+  if (btn) btn.textContent = timerRunning ? '⏸ Pause' : '▶ Start';
+  if (timerRunning) {
+    timerInterval = setInterval(() => {
+      if (timerSecs > 0) {
+        timerSecs--;
+        const d = document.getElementById('timerDispDash'); if (d) d.textContent = fmtTime(timerSecs);
+        const p = document.getElementById('timerProgDash'); if (p) p.style.width = (timerSecs/timerTotal()*100)+'%';
+      } else { clearInterval(timerInterval); timerRunning=false; alert('🎉 Session complete! Time for a break.'); }
+    }, 1000);
+  } else clearInterval(timerInterval);
+}
+function resetDashTimer() {
+  clearInterval(timerInterval); timerRunning=false; timerSecs=timerTotal();
+  const d=document.getElementById('timerDispDash'); if(d) d.textContent=fmtTime(timerSecs);
+  const p=document.getElementById('timerProgDash'); if(p) p.style.width='100%';
+  const b=document.getElementById('dashTimerStartBtn'); if(b) b.textContent='▶ Start';
+}
+function toggleBigTimer() {
+  timerRunning=!timerRunning;
+  const btn=document.getElementById('bigTimerStart');
+  if(btn) btn.textContent=timerRunning?'⏸ Pause':'▶ Start';
+  if(timerRunning){
+    timerInterval=setInterval(()=>{
+      if(timerSecs>0){
+        timerSecs--;
+        const c=document.getElementById('timerCirc'); if(c) c.textContent=fmtTime(timerSecs);
+        const r=document.getElementById('timerRing'); if(r) r.setAttribute('stroke-dashoffset',503-(503*(1-timerSecs/timerTotal())));
+      } else { clearInterval(timerInterval);timerRunning=false;alert('🎉 Session done!'); }
+    },1000);
+  } else clearInterval(timerInterval);
+}
+function resetBigTimer(){
+  clearInterval(timerInterval);timerRunning=false;timerSecs=timerTotal();
+  const c=document.getElementById('timerCirc'); if(c) c.textContent=fmtTime(timerSecs);
+  const r=document.getElementById('timerRing'); if(r) r.setAttribute('stroke-dashoffset','0');
+  const b=document.getElementById('bigTimerStart'); if(b) b.textContent='▶ Start';
+}
+function setTimerMode(m){
+  clearInterval(timerInterval);timerRunning=false;timerMode=m;timerSecs=timerTotal();
+  document.querySelectorAll('[id^="tmode-"]').forEach(b=>b.classList.remove('tb-active'));
+  const mb=document.getElementById('tmode-'+m); if(mb) mb.classList.add('tb-active');
+  const c=document.getElementById('timerCirc'); if(c) c.textContent=fmtTime(timerSecs);
+  const r=document.getElementById('timerRing'); if(r) r.setAttribute('stroke-dashoffset','0');
+  const b=document.getElementById('bigTimerStart'); if(b) b.textContent='▶ Start';
+}
+
+/* ── Task ops ── */
+function toggleTask(id) { const t=tasks.find(t=>t.id===id); if(t) t.done=!t.done; renderDashView('overview'); }
+function toggleTask2(id) { const t=tasks.find(t=>t.id===id); if(t) t.done=!t.done; renderDashView('tasks'); }
+function deleteTask(id) { tasks=tasks.filter(t=>t.id!==id); renderDashView('tasks'); }
+
+/* ── Notif panel ── */
+function toggleNotifPanel(e) {
+  e.stopPropagation();
+  const panel=document.getElementById('notifPanel');
+  if(panel) panel.style.display=panel.style.display==='none'?'block':'none';
+}
+document.addEventListener('click',()=>{
+  const panel=document.getElementById('notifPanel');
+  if(panel) panel.style.display='none';
+});
+
+/* ── Modal ── */
+function openModal() {
+  const d=new Date(); d.setDate(d.getDate()+7);
+  const dl=document.getElementById('modalDeadline');
+  if(dl) dl.value=d.toISOString().split('T')[0];
+  document.getElementById('taskModal').style.display='flex';
+}
+function closeModal() { document.getElementById('taskModal').style.display='none'; }
+function addTask() {
+  const title=document.getElementById('modalTaskTitle').value.trim();
+  if(!title){alert('Please enter a task title.');return;}
+  tasks.push({
+    id:++nextTaskId,
+    title,
+    priority:document.getElementById('modalPriority').value,
+    category:document.getElementById('modalCategory').value,
+    deadline:document.getElementById('modalDeadline').value||'2025-07-01',
+    hours:parseFloat(document.getElementById('modalHours').value)||1,
+    done:false
+  });
+  closeModal();
+  if(currentPage==='dashboard') renderDashView(dashView);
+}
+
+/* ── Filter buttons (event delegation) ── */
+document.addEventListener('click',function(e){
+  if(e.target.classList.contains('filter-btn')){
+    const parent=e.target.closest('.task-filters,.dash-actions');
+    if(parent){ parent.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('fb-active')); e.target.classList.add('fb-active'); }
+  }
+});
+
+/* ═══════════════════════════════════════════
+   AI CHAT
+═══════════════════════════════════════════ */
+const AI_RESPONSES = {
+  'plan my day': `Here's your optimized plan for today:\n\n**9:00–11:00 AM** — CS Assignment (Peak focus window)\n**11:00–11:30 AM** — Team standup prep\n**12:00–1:00 PM** — Lunch break\n**2:00–5:00 PM** — Investor deck (deep work)\n**5:30–6:00 PM** — Email & admin\n\nYou have 2 urgent tasks. Starting with CS Assignment in the morning gives you buffer time. Want me to block these on your calendar?`,
+  'which deadlines are at risk': `⚠️ **At-risk deadlines detected:**\n\n🔴 **CS Assignment** — Due in 2 days, 3h of work remaining. Start TODAY by 9 AM or this will be late.\n\n🟡 **Investor Deck** — Due in 4 days, ~5h of work needed. You have capacity this afternoon.\n\n✅ Everything else is on track. Should I reschedule your afternoon to prioritize these?`,
+  'help me focus right now': `🎯 **Focus Session Ready!**\n\nStarting a 25-minute Pomodoro on **CS Assignment**.\n\nDuring this session:\n• Close social media tabs\n• Put your phone face-down\n• Use headphones if available\n\nYour brain is at 87% capacity right now — a great time to work. Go! I'll check in when the session ends. ⏱️`,
+  'break down my biggest project': `Breaking down **Investor Deck** (5h total):\n\n1. Research competitors — 45 min\n2. Define problem statement — 30 min\n3. Market size slide — 45 min\n4. Product demo screenshots — 1h\n5. Financial projections — 1h\n6. Team slide — 30 min\n7. Polish & review — 30 min\n\nWant me to schedule each step into your calendar across the next 4 days?`,
+  'show my productivity score': `📊 **Your Productivity Report**\n\n**Score: 92/100** — Excellent! 🏆\n\n• Completion rate: **87%** (↑12% vs last week)\n• Focus hours: **24.5h** this week\n• Streak: **21 days** 🔥\n• Peak hours: **9–11 AM** daily\n• Tasks done: **34 this week**\n\nYou're in the **top 5%** globally. One thing to improve: Friday afternoons — completion drops 40%. Try lighter tasks then.`
+};
+
+function sendAiMsg(preset) {
+  const input = document.getElementById('aiInput');
+  const text = (preset || (input && input.value) || '').trim();
+  if (!text) return;
+  if (input) input.value = '';
+  const msgs = document.getElementById('aiMessages');
+  if (!msgs) return;
+  msgs.innerHTML += `<div class="msg msg-user">${text}<div class="msg-time">Just now</div></div>`;
+  msgs.innerHTML += `<div class="msg msg-ai" id="typingMsg"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    const key = text.toLowerCase();
+    let response = 'I understand! Let me analyze your tasks and provide personalized advice.\n\nBased on your current workload, I recommend focusing on your highest-priority items first. You have strong momentum with your 21-day streak — let\'s keep that going! Want me to generate a detailed daily plan?';
+    for (const k in AI_RESPONSES) { if (key.includes(k)) { response = AI_RESPONSES[k]; break; } }
+    const tm = document.getElementById('typingMsg');
+    if (tm) tm.innerHTML = response.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>') + '<div class="msg-time">DeadlineAI Coach</div>';
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 1300);
+}
+
+function clearChat() {
+  const msgs = document.getElementById('aiMessages');
+  if (msgs) msgs.innerHTML = '<div class="msg msg-ai"><strong>Chat cleared.</strong> I\'m ready to help you tackle your next deadline! 💪<div class="msg-time">Just now</div></div>';
+}
+
+/* ═══════════════════════════════════════════
+   CALENDAR
+═══════════════════════════════════════════ */
+let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
+const CAL_EVENTS = [
+  {day:5,title:'CS Assignment Due',color:'#ef4444'},
+  {day:10,title:'Team Meeting',color:'var(--p1)'},
+  {day:15,title:'Investor Pitch',color:'#f59e0b'},
+  {day:18,title:'Project Deadline',color:'#ef4444'},
+  {day:22,title:'Research Papers',color:'var(--accent)'},
+  {day:28,title:'Sprint Review',color:'var(--green)'},
+  {day:30,title:'Monthly Report',color:'var(--p1)'},
+];
+
+function initCalendar() { renderCalendar(); }
+
+function renderCalendar() {
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const lbl = document.getElementById('calMonthLabel');
+  if (lbl) lbl.textContent = MONTHS[calMonth] + ' ' + calYear;
+  const grid = document.getElementById('calGrid');
+  if (!grid) return;
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const lastDay = new Date(calYear, calMonth+1, 0).getDate();
+  const prevLast = new Date(calYear, calMonth, 0).getDate();
+  const today = new Date();
+  let html = '';
+  for (let i = 0; i < first; i++) {
+    html += `<div class="cal-day cal-other">${prevLast - first + i + 1}</div>`;
+  }
+  for (let d = 1; d <= lastDay; d++) {
+    const isToday = calYear===today.getFullYear() && calMonth===today.getMonth() && d===today.getDate();
+    const hasEvt = CAL_EVENTS.some(e => e.day === d);
+    html += `<div class="cal-day ${isToday?'cal-today':''} ${hasEvt?'cal-has-event':''}" onclick="calDayClick(${d})">${d}</div>`;
+  }
+  grid.innerHTML = html;
+  const evtEl = document.getElementById('calEvents');
+  if (evtEl) evtEl.innerHTML = CAL_EVENTS.map(e => `
+    <div class="task-item">
+      <div style="width:9px;height:9px;border-radius:50%;background:${e.color};flex-shrink:0"></div>
+      <div class="task-text">${MONTHS[calMonth]} ${e.day} — ${e.title}</div>
+    </div>`).join('');
+}
+
+function changeMonth(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+function goToday() { const t = new Date(); calYear=t.getFullYear(); calMonth=t.getMonth(); renderCalendar(); }
+function calDayClick(d) {
+  const e = CAL_EVENTS.find(e => e.day === d);
+  if (e) alert(`📅 ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][calMonth]} ${d}: ${e.title}`);
+}
+
+/* ═══════════════════════════════════════════
+   ANALYTICS
+═══════════════════════════════════════════ */
+function initAnalytics() {
+  const vals = [5, 8, 6, 9, 7, 11, 4];
+  const max = Math.max(...vals);
+  const chart = document.getElementById('analyticsChart');
+  if (chart) chart.innerHTML = vals.map(v => `<div class="chart-bar" style="height:${Math.round(v/max*100)}%"></div>`).join('');
+}
+
+/* ═══════════════════════════════════════════
+   CONTACT FORM
+═══════════════════════════════════════════ */
+function handleContactSend() {
+  const btn = document.getElementById('contactSendBtn');
+  if (!btn) return;
+  btn.textContent = 'Sending...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = '✓ Message sent!';
+    btn.style.background = 'linear-gradient(135deg,#00FFA3,#00b37f)';
+  }, 1500);
+}
+
+/* ═══════════════════════════════════════════
+   AUTH — LOGIN / SIGNUP (FULLY REBUILT)
+═══════════════════════════════════════════ */
+function resetAuthForms() {
+  // Reset to login tab
+  authSwitchTab('login');
+  // Reset login form state
+  showLoginForm();
+  // Hide success screens
+  const ls = document.getElementById('loginSuccess'); if(ls) ls.style.display='none';
+  const ss = document.getElementById('signupSuccess'); if(ss) ss.style.display='none';
+  // Show form wraps
+  const lf = document.getElementById('loginFormWrap'); if(lf) lf.style.display='';
+  const sf = document.getElementById('signupFormWrap'); if(sf) sf.style.display='';
+  // Clear input values & errors
+  ['loginEmail','loginPwd','forgotEmail','signupFirst','signupLast','signupEmail','signupPwd','signupConfirm'].forEach(id => {
+    const el = document.getElementById(id); if(el) { el.value=''; el.classList.remove('inp-error'); }
+  });
+  ['loginEmailErr','loginPwdErr','forgotEmailErr','signupFirstErr','signupLastErr','signupEmailErr','signupPwdErr','signupConfirmErr','termsErr'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.classList.remove('fe-show');
+  });
+  const agr = document.getElementById('agreeTerms'); if(agr) agr.checked=false;
+  const ps = document.getElementById('pwdStrengthWrap'); if(ps) ps.classList.remove('ps-show');
+  // Reset buttons
+  ['loginSubmitBtn','signupSubmitBtn','forgotSubmitBtn'].forEach(id=>{
+    const b=document.getElementById(id);
+    if(b){b.classList.remove('a-loading');b.disabled=false;}
+  });
+  const fs = document.getElementById('forgotSubmitBtn');
+  if(fs){const t=fs.querySelector('.a-btn-text');if(t)t.textContent='Send reset link';fs.style.background='';}
+}
+
+function authSwitchTab(tab) {
+  const isLogin = tab === 'login';
+  const lPanel = document.getElementById('loginPanel');
+  const sPanel = document.getElementById('signupPanel');
+  const tLogin = document.getElementById('tabLogin');
+  const tSignup = document.getElementById('tabSignup');
+  if(lPanel) lPanel.style.display = isLogin ? '' : 'none';
+  if(sPanel) sPanel.style.display = isLogin ? 'none' : '';
+  if(tLogin) tLogin.classList.toggle('at-active', isLogin);
+  if(tSignup) tSignup.classList.toggle('at-active', !isLogin);
+  if(isLogin) showLoginForm();
+}
+
+function showLoginForm() {
+  const lf = document.getElementById('loginFormWrap'); if(lf) lf.style.display='';
+  const ff = document.getElementById('forgotFormWrap'); if(ff) ff.style.display='none';
+  const ls = document.getElementById('loginSuccess'); if(ls) ls.style.display='none';
+}
+function showForgotForm() {
+  const lf = document.getElementById('loginFormWrap'); if(lf) lf.style.display='none';
+  const ff = document.getElementById('forgotFormWrap'); if(ff) ff.style.display='';
+  const ls = document.getElementById('loginSuccess'); if(ls) ls.style.display='none';
+}
+
+function authClearErr(errId, inputId) {
+  const err = document.getElementById(errId); if(err) err.classList.remove('fe-show');
+  const inp = document.getElementById(inputId); if(inp) inp.classList.remove('inp-error');
+}
+function authShowErr(inputId, errId) {
+  const inp = document.getElementById(inputId); if(inp) inp.classList.add('inp-error');
+  const err = document.getElementById(errId); if(err) err.classList.add('fe-show');
+}
+function authIsEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }
+
+function authTogglePwd(inputId, btn) {
+  const inp = document.getElementById(inputId); if(!inp) return;
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁';
+}
+
+function authSetLoading(btnId, on) {
+  const btn = document.getElementById(btnId); if(!btn) return;
+  btn.classList.toggle('a-loading', on);
+  btn.disabled = on;
+}
+
+function handleSocialAuth(provider, mode) {
+  const btnId = mode === 'login' ? 'loginSubmitBtn' : 'signupSubmitBtn';
+  authSetLoading(btnId, true);
+  setTimeout(() => {
+    authSetLoading(btnId, false);
+    if(mode === 'login') showLoginSuccess();
+    else showSignupSuccess(provider + ' User');
+  }, 1500);
+}
+
+function handleLogin() {
+  const email = (document.getElementById('loginEmail') && document.getElementById('loginEmail').value) || '';
+  const pwd = (document.getElementById('loginPwd') && document.getElementById('loginPwd').value) || '';
+  let valid = true;
+  if (!authIsEmail(email)) { authShowErr('loginEmail','loginEmailErr'); valid=false; }
+  if (!pwd.trim()) { authShowErr('loginPwd','loginPwdErr'); valid=false; }
+  if (!valid) return;
+  authSetLoading('loginSubmitBtn', true);
+  setTimeout(() => { authSetLoading('loginSubmitBtn', false); showLoginSuccess(); }, 1600);
+}
+
+function handleSignup() {
+  const first = (document.getElementById('signupFirst')&&document.getElementById('signupFirst').value.trim())||'';
+  const last = (document.getElementById('signupLast')&&document.getElementById('signupLast').value.trim())||'';
+  const email = (document.getElementById('signupEmail')&&document.getElementById('signupEmail').value)||'';
+  const pwd = (document.getElementById('signupPwd')&&document.getElementById('signupPwd').value)||'';
+  const confirm = (document.getElementById('signupConfirm')&&document.getElementById('signupConfirm').value)||'';
+  const agreed = document.getElementById('agreeTerms')&&document.getElementById('agreeTerms').checked;
+  let valid = true;
+  if (!first) { authShowErr('signupFirst','signupFirstErr'); valid=false; }
+  if (!last) { authShowErr('signupLast','signupLastErr'); valid=false; }
+  if (!authIsEmail(email)) { authShowErr('signupEmail','signupEmailErr'); valid=false; }
+  if (pwd.length < 8) { authShowErr('signupPwd','signupPwdErr'); valid=false; }
+  if (pwd !== confirm) { authShowErr('signupConfirm','signupConfirmErr'); valid=false; }
+  if (!agreed) { const te=document.getElementById('termsErr'); if(te) te.classList.add('fe-show'); valid=false; }
+  if (!valid) return;
+  authSetLoading('signupSubmitBtn', true);
+  setTimeout(() => { authSetLoading('signupSubmitBtn', false); showSignupSuccess(first); }, 1800);
+}
+
+function handleForgot() {
+  const email = (document.getElementById('forgotEmail')&&document.getElementById('forgotEmail').value)||'';
+  if (!authIsEmail(email)) { authShowErr('forgotEmail','forgotEmailErr'); return; }
+  authSetLoading('forgotSubmitBtn', true);
+  setTimeout(() => {
+    authSetLoading('forgotSubmitBtn', false);
+    const btn = document.getElementById('forgotSubmitBtn');
+    if(btn){ const t=btn.querySelector('.a-btn-text'); if(t) t.textContent='✓ Reset link sent!'; btn.style.background='linear-gradient(135deg,#00FFA3,#00b37f)'; }
+    setTimeout(showLoginForm, 2500);
+  }, 1500);
+}
+
+function showLoginSuccess() {
+  const lf=document.getElementById('loginFormWrap'); if(lf) lf.style.display='none';
+  const ff=document.getElementById('forgotFormWrap'); if(ff) ff.style.display='none';
+  const ls=document.getElementById('loginSuccess'); if(ls) ls.style.display='block';
+}
+function showSignupSuccess(name) {
+  const sf=document.getElementById('signupFormWrap'); if(sf) sf.style.display='none';
+  const ss=document.getElementById('signupSuccess'); if(ss) ss.style.display='block';
+  const wn=document.getElementById('welcomeUserName'); if(wn) wn.textContent = name||'there';
+}
+
+function onSignupPwdInput(inp) {
+  const v = inp ? inp.value : '';
+  let score = 0;
+  if(v.length >= 8) score++;
+  if(/[A-Z]/.test(v)) score++;
+  if(/[0-9]/.test(v)) score++;
+  if(/[^A-Za-z0-9]/.test(v)) score++;
+  const wrap = document.getElementById('pwdStrengthWrap');
+  if(wrap) wrap.classList.add('ps-show');
+  const colors = ['#ef4444','#f59e0b','var(--p1)','var(--green)'];
+  const labels = ['Too weak','Could be stronger','Good password','Strong! 🔒'];
+  for(let i=1;i<=4;i++){
+    const bar=document.getElementById('pBar'+i);
+    if(bar) bar.style.background = i<=score ? colors[score-1] : 'rgba(255,255,255,0.1)';
+  }
+  const lbl=document.getElementById('pwdStrengthLabel');
+  if(lbl){ lbl.textContent = score>0 ? labels[score-1] : 'Password strength'; lbl.style.color = score>0 ? colors[score-1] : 'var(--muted)'; }
+}
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+buildFAQ();
+// Calendar init
+calMonth = new Date().getMonth();
+calYear = new Date().getFullYear();
+
+// Set default deadline in modal
+const defaultDl = new Date(); defaultDl.setDate(defaultDl.getDate()+7);
+const dlInput = document.getElementById('modalDeadline');
+if(dlInput) dlInput.value = defaultDl.toISOString().split('T')[0];
+</script>
+</body>
+</html>
